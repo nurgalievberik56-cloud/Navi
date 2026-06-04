@@ -1,0 +1,1988 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+<meta name="theme-color" content="#d4622a"/>
+<title>Navi</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://unpkg.com/@babel/standalone@7.23.2/babel.min.js"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Unbounded:wght@400;600;700&family=Nunito:wght@400;500;600;700&display=swap');
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#f5f3ee;--bg2:#ffffff;--bg3:#ede9e0;
+  --text:#1a1714;--text2:#6b6560;--text3:#9e9890;
+  --accent:#d4622a;--accent2:#e8845a;--accent-bg:#fdf0eb;
+  --green:#2d7a4f;--green-bg:#edf7f2;
+  --red:#c0392b;--red-bg:#fdf0ef;
+  --border:#e0dbd0;
+  --shadow:0 2px 12px rgba(0,0,0,.08);
+  --shadow-lg:0 8px 32px rgba(0,0,0,.12);
+  --radius:16px;--radius-sm:10px;
+  --font-d:'Unbounded',sans-serif;--font-b:'Nunito',sans-serif;
+  --tab-h:64px;--hdr-h:56px;
+}
+@media(prefers-color-scheme:dark){:root{
+  --bg:#141210;--bg2:#1e1c19;--bg3:#2a2723;
+  --text:#f0ede8;--text2:#a09890;--text3:#6e6860;
+  --accent:#e07040;--accent2:#c05020;--accent-bg:#2a1a10;
+  --green:#4aaa70;--green-bg:#0f2a1a;
+  --red:#e05040;--red-bg:#2a100e;
+  --border:#2e2b26;
+  --shadow:0 2px 12px rgba(0,0,0,.3);--shadow-lg:0 8px 32px rgba(0,0,0,.4);
+}}
+html,body{height:100%;overflow:hidden;background:var(--bg)}
+body{font-family:var(--font-b);color:var(--text);font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased}
+#root{max-width:480px;margin:0 auto;height:100%;height:100dvh;display:flex;flex-direction:column;background:var(--bg);overflow:hidden}
+
+/* HEADER */
+.hdr{height:var(--hdr-h);background:var(--bg2);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 14px;gap:8px;flex-shrink:0;z-index:10}
+.logo{font-family:var(--font-d);font-size:16px;font-weight:700;color:var(--accent);flex:1}
+.logo span{color:var(--text)}
+
+/* TABS */
+.tab-bar{height:var(--tab-h);background:var(--bg2);border-top:1px solid var(--border);display:flex;flex-shrink:0;z-index:50}
+.tab-item{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer;border:none;background:none;padding:0;position:relative}
+.tab-item::before{content:'';position:absolute;top:0;left:20%;right:20%;height:2.5px;background:var(--accent);border-radius:0 0 3px 3px;transform:scaleX(0);transition:transform .25s}
+.tab-item.active::before{transform:scaleX(1)}
+.tab-icon{font-size:22px;transition:transform .2s}
+.tab-item.active .tab-icon{transform:scale(1.15)}
+.tab-label{font-family:var(--font-d);font-size:9px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.3px;transition:color .2s}
+.tab-item.active .tab-label{color:var(--accent)}
+
+/* SCROLL */
+.scroll-area{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none;min-height:0;height:0}
+.scroll-area::-webkit-scrollbar{display:none}
+
+/* FILTER */
+.filter-bar{padding:12px 16px 8px;background:var(--bg2);border-bottom:1px solid var(--border);display:flex;flex-direction:column;gap:8px;position:sticky;top:0;z-index:5}
+.search-input{width:100%;padding:9px 14px;border-radius:24px;border:1.5px solid var(--border);background:var(--bg3);color:var(--text);font-family:var(--font-b);font-size:14px;outline:none;transition:border-color .2s}
+.search-input:focus{border-color:var(--accent)}
+.cat-scroll{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.cat-scroll::-webkit-scrollbar{display:none}
+.chip{white-space:nowrap;padding:6px 14px;border-radius:20px;border:1.5px solid var(--border);background:transparent;color:var(--text2);font-family:var(--font-b);font-size:13px;font-weight:600;cursor:pointer;transition:all .2s;flex-shrink:0}
+.chip.active{background:var(--accent);border-color:var(--accent);color:#fff}
+
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:9px 16px;border-radius:24px;border:none;cursor:pointer;font-family:var(--font-b);font-size:13px;font-weight:700;transition:all .18s;text-decoration:none;white-space:nowrap}
+.btn:active{transform:scale(.96)}
+.btn-primary{background:var(--accent);color:#fff}
+.btn-outline{background:transparent;border:1.5px solid var(--border);color:var(--text2)}
+.btn-outline:hover{border-color:var(--accent);color:var(--accent)}
+.btn-danger{background:var(--red-bg);color:var(--red);border:1.5px solid transparent}
+.btn-green{background:#25d366;color:#fff}
+.btn-sm{padding:7px 13px;font-size:12px}
+.btn-full{width:100%}
+.btn-icon{width:36px;height:36px;padding:0;border-radius:50%;background:var(--bg3);border:none;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:transform .18s}
+.btn-icon:active{transform:scale(.9)}
+
+/* FAB */
+.fab{position:fixed;bottom:calc(var(--tab-h) + 16px);right:calc(max(16px, (100vw - 480px)/2 + 16px));width:56px;height:56px;border-radius:50%;background:var(--accent);color:#fff;font-size:28px;border:none;cursor:pointer;box-shadow:0 4px 20px rgba(212,98,42,.45);display:flex;align-items:center;justify-content:center;transition:all .2s;z-index:40}
+.fab:active{transform:scale(.94)}
+
+/* CARDS */
+.listings-grid{padding:12px 16px;display:flex;flex-direction:column;gap:12px}
+.card{background:var(--bg2);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow);animation:fadeUp .3s ease both}
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+.card-photo{position:relative;background:var(--bg3);height:190px;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.card-photo img{width:100%;height:100%;object-fit:cover}
+.card-photo-icon{font-size:48px;opacity:.25}
+.cat-badge{position:absolute;top:10px;left:10px;background:var(--accent);color:#fff;font-family:var(--font-d);font-size:9px;font-weight:700;padding:4px 10px;border-radius:20px;text-transform:uppercase;letter-spacing:.5px}
+.exp-badge{position:absolute;top:10px;right:10px;background:rgba(0,0,0,.55);color:#fff;font-size:11px;font-weight:600;padding:4px 9px;border-radius:20px;backdrop-filter:blur(4px)}
+.card-body{padding:14px}
+.card-title{font-family:var(--font-d);font-size:13px;font-weight:700;margin-bottom:4px;line-height:1.3}
+.card-desc{font-size:13px;color:var(--text2);margin-bottom:10px}
+.card-price{font-family:var(--font-d);font-size:17px;font-weight:700;color:var(--accent);margin-bottom:12px}
+.card-actions{display:flex;gap:8px;flex-wrap:wrap}
+
+/* MODAL */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.55);backdrop-filter:blur(4px);z-index:100;display:flex;align-items:flex-end;animation:fadeIn .2s}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.modal{width:100%;max-width:480px;margin:0 auto;background:var(--bg2);border-radius:24px 24px 0 0;padding:20px 20px 36px;max-height:90dvh;overflow-y:auto;animation:slideUp .3s ease}
+@keyframes slideUp{from{transform:translateY(60px);opacity:0}to{transform:translateY(0);opacity:1}}
+.modal-handle{width:40px;height:4px;background:var(--border);border-radius:2px;margin:0 auto 20px}
+.modal-title{font-family:var(--font-d);font-size:14px;font-weight:700;margin-bottom:18px}
+.form-group{margin-bottom:13px}
+.form-label{display:block;font-size:11px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.5px;margin-bottom:5px}
+.form-input{width:100%;padding:11px 14px;border-radius:var(--radius-sm);border:1.5px solid var(--border);background:var(--bg3);color:var(--text);font-family:var(--font-b);font-size:14px;outline:none;transition:border-color .2s}
+.form-input:focus{border-color:var(--accent)}
+textarea.form-input{min-height:80px;resize:vertical}
+select.form-input{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath fill='%239e9890' d='M1 1l5 5 5-5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;padding-right:36px}
+.modal-actions{display:flex;gap:10px;margin-top:18px}
+.photo-row{display:flex;gap:8px;flex-wrap:wrap}
+.photo-thumb{width:80px;height:80px;border-radius:10px;object-fit:cover;border:2px solid var(--border)}
+.photo-add{width:80px;height:80px;border-radius:10px;border:2px dashed var(--border);background:var(--bg3);display:flex;align-items:center;justify-content:center;font-size:24px;cursor:pointer;color:var(--text3);transition:all .2s}
+.photo-add:hover{border-color:var(--accent);color:var(--accent)}
+
+/* BUSINESS */
+.biz-list{padding:12px 16px;display:flex;flex-direction:column;gap:12px}
+.biz-cover{height:110px;background:var(--bg3);position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.biz-cover img{width:100%;height:100%;object-fit:cover}
+.biz-logo-abs{position:absolute;bottom:-20px;left:16px;width:48px;height:48px;border-radius:14px;background:var(--bg2);border:3px solid var(--bg2);display:flex;align-items:center;justify-content:center;font-size:22px;box-shadow:var(--shadow)}
+.biz-status-badge{position:absolute;top:10px;right:10px;padding:4px 10px;border-radius:20px;font-size:11px;font-weight:700;backdrop-filter:blur(6px)}
+.open-badge{background:var(--green-bg);color:var(--green)}
+.closed-badge{background:rgba(0,0,0,.45);color:#fff}
+.biz-body{padding:28px 14px 14px}
+.biz-name{font-family:var(--font-d);font-size:13px;font-weight:700;margin-bottom:4px}
+.biz-meta{display:flex;align-items:center;gap:8px;margin-bottom:8px;font-size:12px}
+.biz-rating{font-weight:700;color:#f4a020}
+.biz-desc{font-size:13px;color:var(--text2);margin-bottom:12px}
+.biz-actions{display:flex;gap:8px}
+
+/* BIZ PAGE */
+.biz-page-cover{height:180px;background:var(--bg3);position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.biz-page-cover img{width:100%;height:100%;object-fit:cover}
+.biz-page-logo{position:absolute;bottom:-28px;left:20px;width:64px;height:64px;border-radius:18px;background:var(--bg2);border:3px solid var(--bg2);display:flex;align-items:center;justify-content:center;font-size:28px;box-shadow:var(--shadow)}
+.biz-page-info{padding:38px 20px 16px;border-bottom:1px solid var(--border)}
+.biz-page-name{font-family:var(--font-d);font-size:18px;font-weight:700;margin-bottom:6px}
+.contact-row{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text2);margin-bottom:5px;text-decoration:none}
+.schedule-grid{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:10px}
+.schedule-row{font-size:12px;color:var(--text2)}
+.schedule-row strong{color:var(--text)}
+.products-section{padding:16px 20px}
+.sec-title{font-family:var(--font-d);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--text3);margin-bottom:12px}
+.products-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.prod-card{background:var(--bg2);border-radius:var(--radius-sm);overflow:hidden;border:1px solid var(--border)}
+.prod-ph{width:100%;aspect-ratio:1;background:var(--bg3);display:flex;align-items:center;justify-content:center;font-size:28px}
+.prod-info{padding:8px 10px}
+.prod-name{font-size:13px;font-weight:600}
+.prod-price{font-size:13px;color:var(--accent);font-weight:700}
+
+/* FEED */
+.feed-list{display:flex;flex-direction:column}
+.feed-item{background:var(--bg2);border-bottom:1px solid var(--border);animation:fadeUp .3s ease both}
+.feed-photo{width:100%;display:block;max-height:500px;object-fit:cover}
+.feed-bar{padding:10px 14px 8px;display:flex;align-items:center;gap:4px}
+.reaction-btn{display:flex;align-items:center;gap:4px;padding:6px 10px;border-radius:20px;border:1.5px solid var(--border);background:transparent;cursor:pointer;font-size:15px;transition:all .18s;color:var(--text2);font-family:var(--font-b);font-weight:600;font-size:12px}
+.reaction-btn.active{background:var(--accent-bg);border-color:var(--accent);color:var(--accent)}
+.reaction-btn:active{transform:scale(.9)}
+.feed-time{font-size:11px;color:var(--text3);padding:0 14px 10px}
+.feed-upload{margin:12px 16px;border:2px dashed var(--border);border-radius:var(--radius);padding:24px;text-align:center;cursor:pointer;transition:all .2s;background:var(--bg2)}
+.feed-upload:hover{border-color:var(--accent)}
+
+/* AUTH */
+.auth-screen{display:flex;flex-direction:column;align-items:center;padding:40px 24px;gap:14px;text-align:center}
+.auth-icon{font-size:52px}
+.auth-title{font-family:var(--font-d);font-size:16px;font-weight:700}
+.auth-sub{font-size:14px;color:var(--text2)}
+.code-inputs{display:flex;gap:10px;justify-content:center}
+.code-digit{width:56px;height:62px;border-radius:12px;border:2px solid var(--border);background:var(--bg3);color:var(--text);font-family:var(--font-d);font-size:24px;font-weight:700;text-align:center;outline:none;transition:border-color .2s}
+.code-digit:focus{border-color:var(--accent)}
+
+/* CABINET */
+.cabinet{padding:14px;display:flex;flex-direction:column;gap:12px}
+.cab-header{background:var(--bg2);border-radius:var(--radius);padding:16px;display:flex;align-items:center;gap:12px}
+.cab-avatar{width:52px;height:52px;border-radius:50%;background:var(--accent-bg);display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0}
+.cab-name{font-family:var(--font-d);font-size:13px;font-weight:700}
+.cab-phone{font-size:13px;color:var(--text2)}
+.sub-card{background:var(--bg2);border-radius:var(--radius);padding:14px 16px;display:flex;align-items:center;gap:12px}
+.sub-value{font-family:var(--font-d);font-size:13px;font-weight:700;color:var(--green)}
+.sub-value.exp{color:var(--red)}
+
+/* ADMIN */
+.admin-wrap{padding:14px;display:flex;flex-direction:column;gap:10px}
+.admin-tabs{display:flex;gap:8px;margin-bottom:4px;overflow-x:auto}
+.admin-tab{padding:8px 16px;border-radius:20px;border:1.5px solid var(--border);background:transparent;color:var(--text2);font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap;transition:all .2s}
+.admin-tab.active{background:var(--accent);border-color:var(--accent);color:#fff}
+.admin-row{background:var(--bg2);border-radius:var(--radius-sm);padding:12px 14px;display:flex;align-items:center;gap:10px}
+.admin-row-info{flex:1;min-width:0}
+.admin-row-title{font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.admin-row-sub{font-size:11px;color:var(--text3)}
+.badge{padding:3px 8px;border-radius:10px;font-size:10px;font-weight:700;background:var(--accent-bg);color:var(--accent)}
+.badge.off{background:var(--red-bg);color:var(--red)}
+
+/* SCHEDULE EDITOR */
+.schedule-editor{display:flex;flex-direction:column;gap:6px}
+.schedule-row-edit{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--border)}
+.schedule-row-edit:last-child{border-bottom:none}
+.schedule-day-label{width:28px;font-size:12px;font-weight:700;color:var(--text2);flex-shrink:0}
+.schedule-time-input{flex:1;padding:6px 8px;border-radius:8px;border:1.5px solid var(--border);background:var(--bg3);color:var(--text);font-size:13px;outline:none;text-align:center}
+.schedule-time-input:focus{border-color:var(--accent)}
+.schedule-toggle{width:36px;height:20px;border-radius:10px;border:none;cursor:pointer;position:relative;flex-shrink:0;transition:background .2s}
+
+/* REVIEWS */
+.review-item{padding:10px 0;border-bottom:1px solid var(--border)}
+.review-item:last-child{border-bottom:none}
+.review-stars{color:#f4a020;font-size:16px;margin-bottom:3px}
+.review-text{font-size:13px;color:var(--text2);margin-bottom:3px}
+.review-author{font-size:11px;color:var(--text3)}
+.star-btn{font-size:28px;background:none;border:none;cursor:pointer;padding:2px;transition:transform .15s}
+.star-btn:active{transform:scale(.85)}
+
+/* ANNOUNCEMENTS */
+.ann-banner{margin:10px 16px 0;border-radius:var(--radius);padding:14px 16px;display:flex;gap:12px;align-items:flex-start;animation:fadeUp .3s ease}
+.ann-banner.important{background:#fff3cd;border-left:4px solid #f4a020}
+.ann-banner.news{background:var(--accent-bg);border-left:4px solid var(--accent)}
+.ann-banner.event{background:var(--green-bg);border-left:4px solid var(--green)}
+@media(prefers-color-scheme:dark){
+  .ann-banner.important{background:#2a1f00}
+  .ann-banner.news{background:var(--accent-bg)}
+  .ann-banner.event{background:var(--green-bg)}
+}
+.ann-icon{font-size:22px;flex-shrink:0;margin-top:1px}
+.ann-body{flex:1}
+.ann-title{font-family:var(--font-d);font-size:12px;font-weight:700;margin-bottom:3px}
+.ann-text{font-size:13px;color:var(--text2);line-height:1.4}
+.ann-date{font-size:10px;color:var(--text3);margin-top:4px}
+
+/* DELIVERY */
+.delivery-modal{width:100%;max-width:480px;margin:0 auto;background:var(--bg2);border-radius:24px 24px 0 0;padding:20px 20px 36px;max-height:92dvh;overflow-y:auto;animation:slideUp .3s ease}
+.kaspi-box{background:var(--bg3);border-radius:var(--radius);padding:14px 16px;margin-bottom:14px;display:flex;align-items:center;gap:12px}
+.kaspi-number{font-family:var(--font-d);font-size:18px;font-weight:700;color:var(--accent);letter-spacing:1px}
+.kaspi-label{font-size:11px;color:var(--text3);font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-bottom:2px}
+.cart-item{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border)}
+.cart-item:last-child{border-bottom:none}
+.cart-img{width:48px;height:48px;border-radius:8px;background:var(--bg3);display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;overflow:hidden}
+.cart-img img{width:100%;height:100%;object-fit:cover}
+.qty-btn{width:28px;height:28px;border-radius:50%;border:1.5px solid var(--border);background:var(--bg3);font-size:16px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-weight:700;color:var(--text);flex-shrink:0}
+.qty-btn:active{transform:scale(.9)}
+.order-total{background:var(--accent-bg);border-radius:var(--radius-sm);padding:12px 16px;display:flex;justify-content:space-between;align-items:center;margin:12px 0}
+
+/* MISC */
+.back-btn{display:flex;align-items:center;gap:6px;background:none;border:none;cursor:pointer;color:var(--accent);font-size:14px;font-weight:700;padding:12px 16px 4px;font-family:var(--font-b)}
+.empty{display:flex;flex-direction:column;align-items:center;padding:60px 24px;gap:10px;text-align:center}
+.empty-icon{font-size:48px;opacity:.35}
+.empty-text{font-size:14px;color:var(--text3);font-weight:600}
+.toast{position:fixed;bottom:calc(var(--tab-h) + 20px);left:50%;transform:translateX(-50%);background:var(--text);color:var(--bg);padding:10px 22px;border-radius:24px;font-size:13px;font-weight:600;z-index:200;animation:toastIn .25s ease,toastOut .25s ease 2.2s both;white-space:nowrap}
+@keyframes toastIn{from{opacity:0;transform:translateX(-50%) translateY(10px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}
+@keyframes toastOut{to{opacity:0}}
+.offline-bar{background:var(--red-bg);color:var(--red);font-size:12px;font-weight:600;text-align:center;padding:5px 12px;flex-shrink:0}
+.entrepreneur-banner{margin:12px 16px 0;background:linear-gradient(135deg,var(--accent),var(--accent2));border-radius:var(--radius);padding:16px;display:flex;align-items:center;gap:12px;cursor:pointer;box-shadow:0 4px 16px rgba(212,98,42,.3)}
+.entrepreneur-banner-icon{font-size:32px}
+.entrepreneur-banner-text{flex:1}
+.entrepreneur-banner-title{font-family:var(--font-d);font-size:13px;font-weight:700;color:#fff}
+.entrepreneur-banner-sub{font-size:12px;color:rgba(255,255,255,.8)}
+.entrepreneur-banner-arrow{font-size:20px;color:#fff;opacity:.8}
+</style>
+</head>
+<body>
+<div id="root">
+  <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;height:100vh;background:#f5f3ee;gap:16px;">
+    <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='40' fill='none' stroke='%23d4622a' stroke-width='8' stroke-dasharray='60 40' %3E%3CanimateTransform attributeName='transform' type='rotate' from='0 50 50' to='360 50 50' dur='1s' repeatCount='indefinite'/%3E%3C/circle%3E%3C/svg%3E" width="48" height="48"/>
+    <div style="font-family:sans-serif;font-size:14px;color:#6b6560;">Загрузка Navi...</div>
+  </div>
+</div>
+<script type="text/babel" data-presets="react" data-plugins="">
+const {useState,useEffect,useRef} = React;
+
+const ADMIN_PASSWORD = "29.01.85";
+const ADMIN_WA = "77001234567";
+const SB_URL = "https://mjfqrshobypxyypcomim.supabase.co";
+const SB_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1qZnFyc2hvYnlweHl5cGNvbWltIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODAzMzA3NjgsImV4cCI6MjA5NTkwNjc2OH0.X8Kw0xPq63CaQ-qt6RzCZrEvuV1KBMsv9hyGTdIc7yM";
+
+const sb = {
+  headers: {"apikey": SB_KEY, "Authorization": "Bearer "+SB_KEY, "Content-Type": "application/json"},
+  async get(table, params="") {
+    try {
+      const r = await fetch(`${SB_URL}/rest/v1/${table}?${params}`, {headers: this.headers});
+      return r.ok ? r.json() : [];
+    } catch(e) { return []; }
+  },
+  async insert(table, data) {
+    try {
+      const r = await fetch(`${SB_URL}/rest/v1/${table}`, {
+        method:"POST", headers:{...this.headers, "Prefer":"return=representation"}, body:JSON.stringify(data)
+      });
+      const res = await r.json();
+      return Array.isArray(res) ? res[0] : res;
+    } catch(e) { return null; }
+  },
+  async update(table, id, data) {
+    try {
+      const r = await fetch(`${SB_URL}/rest/v1/${table}?id=eq.${id}`, {
+        method:"PATCH", headers:{...this.headers, "Prefer":"return=representation"}, body:JSON.stringify(data)
+      });
+      return r.json();
+    } catch(e) { return null; }
+  },
+  async delete(table, id) {
+    try {
+      await fetch(`${SB_URL}/rest/v1/${table}?id=eq.${id}`, {method:"DELETE", headers:this.headers});
+    } catch(e) {}
+  },
+  async upload(bucket, path, blob) {
+    try {
+      const r = await fetch(`${SB_URL}/storage/v1/object/${bucket}/${path}`, {
+        method:"POST",
+        headers:{"apikey":SB_KEY,"Authorization":"Bearer "+SB_KEY,"Content-Type":blob.type},
+        body:blob
+      });
+      const d = await r.json();
+      return `${SB_URL}/storage/v1/object/public/${bucket}/${path}`;
+    } catch(e) { return null; }
+  }
+};
+
+const T = {
+  ru:{
+    tab_ads:"Объявления",tab_biz:"Бизнес",tab_feed:"Лента",
+    all:"Все",sell:"Продаю",buy:"Куплю",services:"Услуги",free:"Отдам даром",
+    search:"Поиск...",publish:"Опубликовать",cancel:"Отмена",
+    delete:"Удалить",extend:"Продлить",report:"Пожаловаться",write_wa:"WhatsApp",
+    open:"Открыто",closed:"Закрыто",
+    entrepreneur:"Я предприниматель",phone:"Телефон",
+    enter_code:"Введите код из WhatsApp",send_code:"Получить код",confirm:"Войти",
+    logout:"Выйти",edit:"Редактировать",save:"Сохранить",
+    sub_active:"Активна до",sub_exp:"Истекла",extend_sub:"Продлить подписку",
+    week:"Неделя — 500 тг",month_price:"Месяц — 1 500 тг",
+    add_product:"+ Добавить товар/услугу",
+    no_ads:"Объявлений пока нет",no_biz:"Бизнесов пока нет",no_feed:"Фото пока нет",
+    upload:"📷 Добавить фото в ленту",loading:"Загрузка...",
+    title:"Заголовок",description:"Описание",price:"Цена (тг)",
+    category:"Категория",whatsapp:"Номер WhatsApp",
+    days:"дн.",back:"← Назад",
+    admin_title:"Панель администратора",
+    admin_ads:"Объявления",admin_biz:"Бизнес",admin_rep:"Жалобы",
+    activate:"Активировать",deactivate:"Деактивировать",
+    reason:"Причина",send:"Отправить",
+    name:"Название",address:"Адрес",
+    store:"Магазин",pharmacy:"Аптека",building:"Стройматериалы",clothes:"Одежда/Обувь",food:"Общепит",
+    cafe:"Кафе/Ресторан",sto:"СТО",dental:"Стоматология",beauty:"Парикмахерская",other:"Другое",
+    tab_sales:"Продажи",tab_services_biz:"Услуги",
+    prod_name:"Название товара",prod_price:"Цена",
+    offline:"Офлайн — кэшированные данные",
+    admin_btn:"Админ",
+    schedule:"Расписание",
+  },
+  kk:{
+    tab_ads:"Хабарландыру",tab_biz:"Бизнес",tab_feed:"Лента",
+    all:"Барлығы",sell:"Сатамын",buy:"Сатып аламын",services:"Қызметтер",free:"Тегін беремін",
+    search:"Іздеу...",publish:"Жариялау",cancel:"Болдырмау",
+    delete:"Жою",extend:"Ұзарту",report:"Шағым",write_wa:"WhatsApp",
+    open:"Ашық",closed:"Жабық",
+    entrepreneur:"Мен кәсіпкермін",phone:"Телефон",
+    enter_code:"WhatsApp кодын енгізіңіз",send_code:"Код алу",confirm:"Кіру",
+    logout:"Шығу",edit:"Өңдеу",save:"Сақтау",
+    sub_active:"Белсенді дейін",sub_exp:"Мерзімі өтті",extend_sub:"Жазылымды ұзарту",
+    week:"Апта — 500 тг",month_price:"Ай — 1 500 тг",
+    add_product:"+ Тауар/қызмет қосу",
+    no_ads:"Хабарландыру жоқ",no_biz:"Бизнес жоқ",no_feed:"Фото жоқ",
+    upload:"📷 Лентаға фото қосу",loading:"Жүктелуде...",
+    title:"Тақырып",description:"Сипаттама",price:"Бағасы (тг)",
+    category:"Санат",whatsapp:"WhatsApp нөмірі",
+    days:"күн",back:"← Артқа",
+    admin_title:"Әкімші панелі",
+    admin_ads:"Хабарландырулар",admin_biz:"Бизнес",admin_rep:"Шағымдар",
+    activate:"Белсендіру",deactivate:"Өшіру",
+    reason:"Себебі",send:"Жіберу",
+    name:"Атауы",address:"Мекенжай",
+    store:"Дүкен",pharmacy:"Дәріхана",building:"Құрылыс мат.",clothes:"Киім/Аяқкиім",food:"Тамақтану",
+    cafe:"Кафе/Мейрамхана",sto:"СТО",dental:"Стоматология",beauty:"Шаштараз",other:"Басқа",
+    tab_sales:"Сату",tab_services_biz:"Қызметтер",
+    prod_name:"Тауар атауы",prod_price:"Бағасы",
+    offline:"Офлайн — кэштелген деректер",
+    admin_btn:"Әкімші",
+    schedule:"Кесте",
+  }
+};
+
+const CAT_ICONS = {sell:"🏷️",buy:"🛒",services:"🔧",free:"🎁"};
+const BIZ_ICONS = {
+  store:"🏪",pharmacy:"💊",building:"🏗️",clothes:"👗",food:"🍱",
+  cafe:"☕",sto:"🔧",dental:"🦷",beauty:"💇",services:"⚙️",other:"🏢"
+};
+const SALES_CATS = ["store","pharmacy","building","clothes","food","other"];
+const SERVICE_CATS = ["cafe","sto","dental","beauty","services","other"];
+const REACTIONS = ["👍","❤️","👏","😮"];
+const DAYS = ["mon","tue","wed","thu","fri","sat","sun"];
+const DAY_RU = {mon:"Пн",tue:"Вт",wed:"Ср",thu:"Чт",fri:"Пт",sat:"Сб",sun:"Вс"};
+const DAY_KK = {mon:"Дс",tue:"Сс",wed:"Ср",thu:"Бс",fri:"Жм",sat:"Сб",sun:"Жс"};
+
+function waPhone(num){
+  if(!num)return "";
+  const d=num.replace(/[^\d]/g,"");
+  
+  if(d.startsWith("8")&&d.length===11)return "7"+d.slice(1);
+  
+  if(d.length===10)return "7"+d;
+  return d;
+}
+
+function getDeviceId(){
+  let id=localStorage.getItem("navi_did");
+  if(!id){id=([1e7]+-1e3+-4e3+-8e3+-1e11).replace(/[018]/g,c=>(c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>c/4).toString(16));localStorage.setItem("navi_did",id)}
+  return id;
+}
+function daysLeft(d){return Math.max(0,Math.ceil((new Date(d)-new Date())/86400000))}
+function isOpen(schedule){
+  if(!schedule)return false;
+  const days=["sun","mon","tue","wed","thu","fri","sat"];
+  const d=days[new Date().getDay()];
+  const s=schedule[d];
+  if(!s||!s.open)return false;
+  const now=new Date();
+  const [oh,om]=s.from.split(":").map(Number);
+  const [ch,cm]=s.to.split(":").map(Number);
+  const mins=now.getHours()*60+now.getMinutes();
+  return mins>=oh*60+om&&mins<=ch*60+cm;
+}
+async function compressImage(file){
+  return new Promise(res=>{
+    const reader=new FileReader();
+    reader.onload=e=>{
+      const img=new Image();
+      img.onload=()=>{
+        const scale=Math.min(1,800/Math.max(img.width,img.height));
+        const c=document.createElement("canvas");
+        c.width=Math.round(img.width*scale);
+        c.height=Math.round(img.height*scale);
+        c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+        res(c.toDataURL("image/jpeg",0.82));
+      };
+      img.src=e.target.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+function timeAgo(d,lang){
+  const diff=Date.now()-new Date(d);
+  const h=Math.floor(diff/3600000);
+  const day=Math.floor(diff/86400000);
+  if(h<1)return lang==="ru"?"только что":"жаңа ғана";
+  if(h<24)return lang==="ru"?`${h} ч. назад`:`${h} сағат бұрын`;
+  return lang==="ru"?`${day} дн. назад`:`${day} күн бұрын`;
+}
+
+const MOCK_ADS=[];
+const MOCK_BIZ=[];
+const MOCK_PROD=[];
+const MOCK_FEED=[];
+
+function App(){
+  const [lang,setLang]=useState(()=>localStorage.getItem("navi_lang")||"ru");
+  const [tab,setTab]=useState("ads");
+  const [online,setOnline]=useState(navigator.onLine);
+  const [toast,setToast]=useState(null);
+  const [showAdmin,setShowAdmin]=useState(false);
+  const [adminOk,setAdminOk]=useState(false);
+
+  const did=getDeviceId();
+  const t=T[lang];
+
+  useEffect(()=>{
+    const on=()=>setOnline(true),off=()=>setOnline(false);
+    window.addEventListener("online",on);window.addEventListener("offline",off);
+    return()=>{window.removeEventListener("online",on);window.removeEventListener("offline",off)};
+  },[]);
+
+  function switchLang(){const l=lang==="ru"?"kk":"ru";setLang(l);localStorage.setItem("navi_lang",l)}
+  function showT(msg){setToast(msg);setTimeout(()=>setToast(null),2500)}
+
+  function openAdmin(){
+    if(adminOk){setShowAdmin(true);return}
+    const pw=prompt(lang==="ru"?"Введите пароль администратора:":"Әкімші құпия сөзін енгізіңіз:");
+    if(pw===ADMIN_PASSWORD){setAdminOk(true);setShowAdmin(true)}
+    else if(pw!==null) showT(lang==="ru"?"Неверный пароль":"Қате құпия сөз");
+  }
+
+  if(showAdmin) return(
+    <div id="root">
+      <AdminPanel t={t} lang={lang} onBack={()=>setShowAdmin(false)} showToast={showT}/>
+      {toast&&<div className="toast">{toast}</div>}
+    </div>
+  );
+
+  return(
+    <div style={{display:'flex',flexDirection:'column',height:'100%'}}>
+      <header className="hdr">
+        <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEIAAAAkCAYAAAA9+eyvAAAN7klEQVR42nWay5McV1bGf+dmZlVXdVWr9WpJtp5+jCwxNowhzEDwWAxBsGHLn8ByIuafYMGOFTsi2BAQQQBeMBMEMIGJCSBsj2wR9liyHpanrdarW+pXVVdVZt7D4j6zZDpCoa7szJv3nsd3vvOdElVV4o8SPooYQLG2AQRB3HVT8PKPe8Y9mi2HICIo6i9rdr+8tIZIQdqO24u4l/r1LeFFYszSGkp+FOP3aW2LiKTfw57UAoIpSgBKgPnRLs1sD1NU8QYxBSLpYbd19deN26Qp3P1q4z1gCfsRf4C0UYtEG3gDWUUE1L8TVW84TQYUAbXRMGrVXesY3e01PGeMO6BtazDirlubXGFb2qahPzrNeP2sM0TbzLHNLB7FGb1xm4ve8n9tLXiLaiudDWmMHX9N27SijwgVQRR3SAREUXXPadt4K/mojCd00dA5urVYbREpYjSoWsQtSdvU6f42i0b1kaMKtMymh4zWfUSYosIalwohgl0Ihd04z0rwDuKiwh/cGSaZLXjcreOfCaHgXyAY91HxoatA4ePE+I1qtp4Btf66e6eRwkef3ysGcTEZUyMaUCU61K3r1imqPhJOKP5wzlL+s6Q8x1vbXdNgrhgtBCOE5/xm5WUYCEhDslmMuYQrqp30j1jhjSqSY4J2UkTxqRawLj6p3bX85kzhDGYAtK27LxEykPObkrSky0MfPyKkE2syXjCXdLAzrqXhQ3xfspRGm5h4j4b9ZQuKiMchfygjEZeCM2XZoJ33pR+jQGsbn+oaz6PWei/7/Wn3mKI5HoSzuyATkc7JpRNByz7KIiH738dox4bdalS49Iq2lQyhXGVY9kS4B02HUds6QwggpnRgk5e1kEsaPLgUhj4SYtQAKj5OpLsBjZjijqYincIbrvuYZrkKd0wkGUBLnr0+VUQjZiFpXfHPSbY3EXGVJqSGEcksRsSKGJZ5pGjKxWjZ8PxSOUvGShv6dh+H9zrDCoJmZ5Us/YSulSQheoYN3jHWJmfmsWeMNxYUZS/xCFNUEdE1EBlf1hLwpTDXHC9IRnOeV1B3YEOoCglbyBPD448E4wd+oVmReRkPwy7ifmN5t/6T5xx5OiacSCAuAkVOqPyWPQsrPMHJ0TVVA/Fhp94bqoopSs/QnOdss3DkRUw6UVjRe80UJUgJ2jrS48M9FrcYwp5Ninb4SIbJzni2xarNymMq3XFla9MS3hhtPc8MoTaWzU4BCB/Uup3loe3/VvVWmBzuMps8xzYLxJSMT16k6vVpm0Wk6vHlqpiix2yyy2z/Dr3haQbjCw60ciz6FroeyRAaI60sK5qmiUdXu1S6NRH6aGZN9N964xgAq22GXNrpEcLCmgWGy11Hse9
+        <button className="btn btn-outline btn-sm" onClick={switchLang}>{lang==="ru"?"ҚАЗ":"РУС"}</button>
+        <button className="btn btn-sm" onClick={openAdmin} style={{background:"var(--accent)",color:"#fff"}}>⚙️ {t.admin_btn}</button>
+      </header>
+      {!online&&<div className="offline-bar">{t.offline}</div>}
+      <div style={{flex:1,display:'flex',flexDirection:'column',overflow:'hidden',minHeight:0}}>
+        {tab==="ads"&&<AdsTab t={t} lang={lang} did={did} showToast={showT}/>}
+        {tab==="biz"&&<BizTab t={t} lang={lang} did={did} showToast={showT}/>}
+        {tab==="feed"&&<FeedTab t={t} lang={lang} did={did} showToast={showT}/>}
+      </div>
+      <nav className="tab-bar">
+        {[["ads","📋",t.tab_ads],["biz","🏪",t.tab_biz],["feed","📸",t.tab_feed]].map(([k,icon,label])=>(
+          <button key={k} className={`tab-item${tab===k?" active":""}`} onClick={()=>setTab(k)}>
+            <span className="tab-icon">{icon}</span>
+            <span className="tab-label">{label}</span>
+          </button>
+        ))}
+      </nav>
+      {toast&&<div className="toast">{toast}</div>}
+    </div>
+  );
+}
+
+function AnnouncementBanner(){
+  const [anns,setAnns]=useState(()=>{
+    try{return JSON.parse(localStorage.getItem("navi_announcements"))||[]}catch(e) {return[]}
+  });
+  useEffect(()=>{
+    sb.get("announcements","select=*&order=created_at.desc&limit=10").then(data=>{
+      if(Array.isArray(data)&&data.length>0){
+        setAnns(data);
+        localStorage.setItem("navi_announcements",JSON.stringify(data));
+      }
+    });
+  },[]);
+  const [dismissed,setDismissed]=useState(()=>{
+    try{return JSON.parse(localStorage.getItem("navi_dismissed"))||[]}catch(e) {return[]}
+  });
+  const visible=anns.filter(a=>!dismissed.includes(a.id));
+  if(visible.length===0)return null;
+  const icons={important:"⚠️",news:"📣",event:"🎉"};
+  return(
+    <div>
+      {visible.map(a=>(
+        <div key={a.id} className={`ann-banner ${a.type}`}>
+          <div className="ann-icon">{icons[a.type]||"📢"}</div>
+          <div className="ann-body">
+            <div className="ann-text">{a.text}</div>
+            <div className="ann-date">{new Date(a.created_at).toLocaleDateString()}</div>
+          </div>
+          <button onClick={()=>{
+            const nd=[...dismissed,a.id];
+            setDismissed(nd);
+            localStorage.setItem("navi_dismissed",JSON.stringify(nd));
+          }} style={{background:"none",border:"none",cursor:"pointer",fontSize:18,opacity:.5,padding:"0 4px",flexShrink:0}}>✕</button>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function AdsTab({t,lang,did,showToast}){
+  const [showMine,setShowMine]=useState(false);
+  const [ads,setAds]=useState([]);
+  const [loading,setLoading]=useState(true);
+  const [cat,setCat]=useState("all");
+  const [search,setSearch]=useState("");
+  const [showCreate,setShowCreate]=useState(false);
+  const [reportId,setReportId]=useState(null);
+  const [extendItem,setExtendItem]=useState(null);
+
+  useEffect(()=>{loadAds();},[]);
+  async function loadAds(){
+    setLoading(true);
+    const data=await sb.get("listings","select=*&status=eq.active&order=created_at.desc&limit=100");
+    setAds(Array.isArray(data)?data:[]);
+    setLoading(false);
+  }
+
+  const cats=["all","sell","buy","services","free"];
+  const catLabel={all:t.all,sell:t.sell,buy:t.buy,services:t.services,free:t.free};
+  const myAds=ads.filter(a=>a.device_id===did);
+  const filtered=ads
+    .filter(a=>cat==="all"||a.category===cat)
+    .filter(a=>!search||a.title.toLowerCase().includes(search.toLowerCase())||a.description.toLowerCase().includes(search.toLowerCase()));
+
+  async function handleCreate(data){
+    const newAd={...data,device_id:did,status:"active",expires_at:new Date(Date.now()+7*864e5).toISOString()};
+    const saved=await sb.insert("listings",newAd);
+    if(saved&&saved.id){setAds(p=>[saved,...p]);}
+    setShowCreate(false);
+    showToast(lang==="ru"?"✅ Объявление опубликовано!":"✅ Хабарландыру жарияланды!");
+  }
+  async function handleDelete(id){
+    if(!confirm(lang==="ru"?"Удалить объявление?":"Хабарландыруды жою керек пе?"))return;
+    await sb.delete("listings",id);
+    setAds(p=>p.filter(a=>a.id!==id));
+    showToast(lang==="ru"?"Удалено":"Жойылды");
+  }
+  function handleExtend(item,period){
+    const msg=`Продление объявления ID: ${item.id}. ${period==="week"?"Неделя — 500 тг":"Месяц — 1500 тг"}`;
+    window.open(`https://wa.me/${waPhone(ADMIN_WA)}?text=${encodeURIComponent(msg)}`,"_blank");
+    setExtendItem(null);
+  }
+
+  return(
+    <div className="scroll-area">
+      <AnnouncementBanner/>
+      {myAds.length>0&&(
+        <button onClick={()=>setShowMine(!showMine)} style={{
+          display:"flex",alignItems:"center",justifyContent:"space-between",
+          margin:"10px 16px 0",padding:"10px 16px",
+          background:showMine?"var(--accent)":"var(--bg2)",
+          color:showMine?"#fff":"var(--text)",
+          border:`1.5px solid ${showMine?"var(--accent)":"var(--border)"}`,
+          borderRadius:"var(--radius-sm)",cursor:"pointer",width:"calc(100% - 32px)",
+          fontFamily:"var(--font-b)",fontSize:13,fontWeight:700
+        }}>
+          <span>👤 {lang==="ru"?`Мои объявления (${myAds.length})`:`Менің хабарландыруларым (${myAds.length})`}</span>
+          <span style={{fontSize:11,opacity:.7}}>{showMine?(lang==="ru"?"Скрыть":"Жасыру"):(lang==="ru"?"Показать":"Көрсету")}</span>
+        </button>
+      )}
+      {showMine&&(
+        <div style={{padding:"10px 16px",display:"flex",flexDirection:"column",gap:10}}>
+          {myAds.map((a,i)=>(
+            <MyAdCard key={a.id} ad={a} t={t} lang={lang}
+              onDelete={()=>handleDelete(a.id)}
+              onExtend={()=>setExtendItem(a)}
+              style={{animationDelay:`${i*.04}s`}}/>
+          ))}
+        </div>
+      )}
+      <div className="filter-bar">
+        <input className="search-input" placeholder={t.search} value={search} onChange={e=>setSearch(e.target.value)}/>
+        <div className="cat-scroll">
+          {cats.map(c=>(
+            <button key={c} className={`chip${cat===c?" active":""}`} onClick={()=>setCat(c)}>
+              {c!=="all"&&CAT_ICONS[c]+" "}{catLabel[c]}
+            </button>
+          ))}
+        </div>
+      </div>
+      {loading
+        ?<div className="empty"><div className="empty-icon" style={{fontSize:32,opacity:1}}>⏳</div><div className="empty-text">{t.loading}</div></div>
+        :filtered.length===0
+        ?<div className="empty"><div className="empty-icon">📭</div><div className="empty-text">{t.no_ads}</div></div>
+        :<div className="listings-grid">
+          {filtered.map((a,i)=>(
+            <AdCard key={a.id} ad={a} t={t} lang={lang} isOwn={a.device_id===did}
+              onDelete={()=>handleDelete(a.id)}
+              onExtend={()=>setExtendItem(a)}
+              onReport={()=>setReportId(a.id)}
+              style={{animationDelay:`${i*.05}s`}}/>
+          ))}
+        </div>}
+      <button className="fab" onClick={()=>setShowCreate(true)}>＋</button>
+      {showCreate&&<CreateAdModal t={t} lang={lang} onSubmit={handleCreate} onClose={()=>setShowCreate(false)}/>}
+      {extendItem&&<ExtendModal t={t} lang={lang} item={extendItem} onExtend={handleExtend} onClose={()=>setExtendItem(null)}/>}
+      {reportId&&<ReportModal t={t} lang={lang} id={reportId} did={did} onClose={()=>setReportId(null)} showToast={showToast}/>}
+    </div>
+  );
+}
+
+function AdCard({ad:a,t,lang,isOwn,onDelete,onExtend,onReport,style}){
+  const dl=daysLeft(a.expires_at);
+  const catLabel={sell:t.sell,buy:t.buy,services:t.services,free:t.free};
+  return(
+    <div className="card" style={style}>
+      <div className="card-photo">
+        {a.photos&&a.photos.length>0?<img src={a.photos[0]} alt={a.title}/>:<div className="card-photo-icon">{CAT_ICONS[a.category]}</div>}
+        <div className="cat-badge">{catLabel[a.category]}</div>
+        <div className="exp-badge">{dl} {t.days}</div>
+      </div>
+      <div className="card-body">
+        <div className="card-title">{a.title}</div>
+        <div className="card-desc">{a.description}</div>
+        {a.price>0&&<div className="card-price">{a.price.toLocaleString()} ₸</div>}
+        {a.price===0&&<div className="card-price" style={{color:"var(--green)"}}>{t.free}</div>}
+        <div className="card-actions">
+          <a className="btn btn-green btn-sm" href={`https://wa.me/${waPhone(a.whatsapp)}`} target="_blank">💬 {t.write_wa}</a>
+          <button className="btn btn-outline btn-sm" onClick={onReport} style={{color:"var(--text3)"}}>⚑ {t.report}</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function MyAdCard({ad:a,t,lang,onDelete,onExtend,style}){
+  const dl=daysLeft(a.expires_at);
+  const catLabel={sell:t.sell,buy:t.buy,services:t.services,free:t.free};
+  const urgent=dl<=2;
+  return(
+    <div className="card" style={{...style,border:`1.5px solid ${urgent?"var(--red)":"var(--border)"}`}}>
+      <div style={{display:"flex",gap:12,padding:12,alignItems:"center"}}>
+        <div style={{width:56,height:56,borderRadius:10,background:"var(--bg3)",display:"flex",alignItems:"center",justifyContent:"center",fontSize:24,flexShrink:0,overflow:"hidden"}}>
+          {a.photos&&a.photos.length>0?<img src={a.photos[0]} style={{width:"100%",height:"100%",objectFit:"cover"}} alt=""/>:CAT_ICONS[a.category]}
+        </div>
+        <div style={{flex:1,minWidth:0}}>
+          <div style={{fontFamily:"var(--font-d)",fontSize:12,fontWeight:700,marginBottom:2,whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis"}}>{a.title}</div>
+          <div style={{fontSize:11,color:"var(--text3)"}}>{catLabel[a.category]}</div>
+          <div style={{fontSize:11,fontWeight:700,color:urgent?"var(--red)":"var(--text3)",marginTop:2}}>
+            {urgent?"⚠️ ":""}{dl} {t.days} {lang==="ru"?"осталось":"қалды"}
+          </div>
+        </div>
+        <div style={{display:"flex",gap:6,flexShrink:0}}>
+          <button className="btn btn-outline btn-sm" onClick={onExtend} style={{padding:"6px 10px"}}>🔄</button>
+          <button className="btn btn-danger btn-sm" onClick={onDelete} style={{padding:"6px 10px"}}>🗑</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function CreateAdModal({t,lang,onSubmit,onClose}){
+  const [form,setForm]=useState({title:"",description:"",price:"",category:"sell",whatsapp:"",photos:[]});
+  const [uploading,setUploading]=useState(false);
+  const set=k=>e=>setForm(f=>({...f,[k]:e.target.value}));
+  async function handlePhoto(e){
+    const file=e.target.files[0];if(!file)return;
+    setUploading(true);
+    const dataUrl=await compressImage(file);
+    setForm(f=>({...f,photos:[...f.photos.slice(0,2),dataUrl]}));
+    setUploading(false);
+  }
+  function submit(){
+    if(!form.title.trim()||!form.whatsapp.trim())return;
+    onSubmit({...form,price:form.price?Number(form.price):null});
+  }
+  return(
+    <div className="overlay" onClick={e=>e.target===e.currentTarget&&onClose()}>
+      <div className="modal">
+        <div className="modal-handle"/>
+        <div className="modal-title">✏️ {lang==="ru"?"Новое объявление":"Жаңа хабарландыру"}</div>
+        <div className="form-group">
+          <label className="form-label">{lang==="ru"?"Фото (до 3)":"Фото (3 дейін)"}</label>
+          <div className="photo-row">
+            {form.photos.map((p,i)=><img key={i} src={p} className="photo-thumb" alt=""/>)}
+            {form.photos.length<3&&(
+              <label className="photo-add">
+                {uploading?"⏳":"＋"}
+                <input type="file" accept="image/*" style={{display:"none"}} onChange={handlePhoto}/>
+              </label>
+            )}
+          </div>
+        </div>
+        {[[t.title,"title","text"],[t.description,"description","textarea"],[t.price,"price","number"],[t.whatsapp,"whatsapp","tel"]].map(([label,key,type])=>(
+          <div key={key} className="form-group">
+            <label className="form-label">{label}</label>
+            {type==="textarea"?(
+              <textarea className="form-input" value={form[key]} onChange={set(key)}/>
+            ):type==="tel"?(
+              <div style={{display:"flex",alignItems:"center",border:"1.5px solid var(--border)",borderRadius:"var(--radius-sm)",background:"var(--bg3)",overflow:"hidden"}}
+                onFocusCapture={e=>e.currentTarget.style.borderColor="var(--accent)"}
+                onBlurCapture={e=>e.currentTarget.style.borderColor="var(--border)"}>
+                <span style={{padding:"11px 4px 11px 14px",color:"var(--text2)",fontWeight:600,fontSize:14,flexShrink:0}}>+7</span>
+                <input type="tel" style={{flex:1,padding:"11px 14px 11px 2px",border:"none",background:"transparent",color:"var(--text)",fontSize:14,outline:"none",fontFamily:"var(--font-b)"}}
+                  placeholder="700 000 00 00"
+                  value={(form[key]||"").replace(/^[+]?7?/,"").replace(/[^\d]/g,"")}
+                  onChange={e=>{const v=e.target.value.replace(/[^\d]/g,"");set(key)({target:{value:"7"+v}});}}/>
+              </div>
+            ):(
+              <input type={type} className="form-input" value={form[key]} onChange={set(key)}/>
+            )}
+          </div>
+        ))}
+        <div className="form-group">
+          <label className="form-label">{t.category}</label>
+          <select className="form-input" value={form.category} onChange={set("category")}>
+            <option value="sell">{t.sell}</option>
+            <option value="buy">{t.buy}</option>
+            <option value="services">{t.services}</option>
+            <option value="free">{t.free}</option>
+          </select>
+        </div>
+        <div className="modal-actions">
+          <button className="btn btn-outline" style={{flex:1}} onClick={onClose}>{t.cancel}</button>
+          <button className="btn btn-primary" style={{flex:2}} onClick={submit}>{t.publish}</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function ExtendModal({t,lang,item,onExtend,onClose}){
+  return(
+    <div className="overlay" onClick={e=>e.target===e.currentTarget&&onClose()}>
+      <div className="modal">
+        <div className="modal-handle"/>
+        <div className="modal-title">🔄 {t.extend}: {item.title}</div>
+        <div style={{display:"flex",flexDirection:"column",gap:10}}>
+          <button className="btn btn-outline btn-full" onClick={()=>onExtend(item,"week")}>📅 {t.week}</button>
+          <button className="btn btn-primary btn-full" onClick={()=>onExtend(item,"month")}>📅 {t.month_price}</button>
+        </div>
+        <div style={{marginTop:12}}>
+          <button className="btn btn-outline btn-full" onClick={onClose}>{t.cancel}</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function ReportModal({t,lang,id,did,onClose,showToast}){
+  const [reason,setReason]=useState("");
+  function submit(){
+    if(!reason.trim())return;
+    sb.insert("reports",{listing_id:id,device_id:did,reason:reason.trim()});
+    showToast(lang==="ru"?"✅ Жалоба отправлена":"✅ Шағым жіберілді");
+    onClose();
+  }
+  return(
+    <div className="overlay" onClick={e=>e.target===e.currentTarget&&onClose()}>
+      <div className="modal">
+        <div className="modal-handle"/>
+        <div className="modal-title">⚑ {t.report}</div>
+        <div className="form-group">
+          <label className="form-label">{t.reason}</label>
+          <textarea className="form-input" value={reason} onChange={e=>setReason(e.target.value)} placeholder={lang==="ru"?"Опишите причину...":"Себебін жазыңыз..."}/>
+        </div>
+        <div className="modal-actions">
+          <button className="btn btn-outline" style={{flex:1}} onClick={onClose}>{t.cancel}</button>
+          <button className="btn btn-primary" style={{flex:2}} onClick={submit}>{t.send}</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function BizTab({t,lang,did,showToast}){
+  const [bizs,setBizs]=useState([]);
+  const [prods,setProds]=useState([]);
+  const [bizLoading,setBizLoading]=useState(true);
+
+  useEffect(()=>{loadBizData();},[]);
+  async function loadBizData(){
+    setBizLoading(true);
+    const [b,p]=await Promise.all([
+      sb.get("businesses","select=*&is_active=eq.true&order=created_at.desc"),
+      sb.get("products","select=*&order=created_at.asc")
+    ]);
+    setBizs(Array.isArray(b)?b:[]);
+    setProds(Array.isArray(p)?p:[]);
+    setBizLoading(false);
+  }
+  const [selected,setSelected]=useState(null);
+  const [authState,setAuthState]=useState("idle");
+  const [bizUser,setBizUser]=useState(()=>{try{return JSON.parse(localStorage.getItem("navi_biz_user"))}catch(e) {return null}});
+  const [bizType,setBizType]=useState("sales"); 
+  const [cat,setCat]=useState("all");
+
+  const salesCats=["all",...SALES_CATS];
+  const serviceCats=["all",...SERVICE_CATS];
+  const cats=bizType==="sales"?salesCats:serviceCats;
+  const allCatLabel={all:t.all,store:t.store,pharmacy:t.pharmacy,building:t.building,clothes:t.clothes,food:t.food,
+    cafe:t.cafe,sto:t.sto,dental:t.dental,beauty:t.beauty,services:t.services,other:t.other};
+  const filtered=bizs.filter(b=>b.is_active)
+    .filter(b=>(bizType==="sales"?SALES_CATS:SERVICE_CATS).includes(b.category)||b.bizType===bizType)
+    .filter(b=>cat==="all"||b.category===cat);
+
+  if(selected) return(
+    <div className="scroll-area">
+      <button className="back-btn" onClick={()=>setSelected(null)}>{t.back}</button>
+      <BizPage biz={selected} prods={prods.filter(p=>p.business_id===selected.id)} t={t} lang={lang}/>
+    </div>
+  );
+
+  if(bizUser){
+    const myBiz=bizs.find(b=>b.phone.replace(/[^\d]/g,'')===bizUser.phone.replace(/[^\d]/g,''));
+    return(
+      <div className="scroll-area">
+        <BizCabinet t={t} lang={lang} bizUser={bizUser} myBiz={myBiz}
+          prods={(()=>{try{return JSON.parse(localStorage.getItem("navi_prods")||"[]").filter(p=>myBiz&&p.business_id===myBiz.id)}catch(e) {return prods.filter(p=>myBiz&&p.business_id===myBiz.id)}})()}
+          onLogout={()=>{localStorage.removeItem("navi_biz_user");setBizUser(null);setAuthState("idle")}}
+          onSaveBiz={async data=>{
+            if(myBiz){
+              sb.update("businesses",myBiz.id,{...data,delivery_price:Number(data.delivery_price||0)});
+              setBizs(p=>p.map(b=>b.id===myBiz.id?{...b,...data}:b));
+            } else {
+              const nb={phone:bizUser.phone.replace(/[^\d]/g,''),is_active:true,subscription_expires_at:new Date(Date.now()+14*864e5).toISOString(),rating:5.0,...data,delivery_price:Number(data.delivery_price||0)};
+              sb.insert("businesses",nb).then(saved=>{
+                if(saved&&saved.id)setBizs(p=>[saved,...p]);
+              });
+            }
+            showToast(lang==="ru"?"✅ Сохранено":"✅ Сақталды");
+          }}
+          onSaveProds={data=>{setProds(Array.isArray(data)?data:data);}}
+          showToast={showToast}/>
+      </div>
+    );
+  }
+
+  if(authState==="phone") return(
+    <div className="scroll-area">
+      <BizAuth t={t} lang={lang} authState={authState} setAuthState={setAuthState}
+        onSuccess={user=>{const u={phone:user.phone.replace(/[^\d]/g,'')};setBizUser(u);localStorage.setItem("navi_biz_user",JSON.stringify(u))}}/>
+    </div>
+  );
+
+  return(
+    <div className="scroll-area">
+      <AnnouncementBanner/>
+      <div className="entrepreneur-banner" onClick={()=>setAuthState("phone")}>
+        <div className="entrepreneur-banner-icon">🏢</div>
+        <div className="entrepreneur-banner-text">
+          <div className="entrepreneur-banner-title">{t.entrepreneur}</div>
+          <div className="entrepreneur-banner-sub">{lang==="ru"?"Создайте страницу своего бизнеса":"Бизнес бетіңізді жасаңыз"}</div>
+        </div>
+        <div className="entrepreneur-banner-arrow">›</div>
+      </div>
+      <div className="filter-bar">
+        <div style={{display:"flex",gap:8,marginBottom:4}}>
+          {[["sales",lang==="ru"?"🛒 Продажи":"🛒 Сату"],["services",lang==="ru"?"⚙️ Услуги":"⚙️ Қызметтер"]].map(([key,label])=>(
+            <button key={key} onClick={()=>{setBizType(key);setCat("all");}}
+              style={{flex:1,padding:"8px 0",borderRadius:20,
+                border:`2px solid ${bizType===key?"var(--accent)":"var(--border)"}`,
+                background:bizType===key?"var(--accent)":"transparent",
+                color:bizType===key?"#fff":"var(--text2)",
+                fontFamily:"var(--font-d)",fontSize:12,fontWeight:700,cursor:"pointer"}}>
+              {label}
+            </button>
+          ))}
+        </div>
+        <div className="cat-scroll">
+          {cats.map(c=>(
+            <button key={c} className={`chip${cat===c?" active":""}`} onClick={()=>setCat(c)}>
+              {c!=="all"&&BIZ_ICONS[c]+" "}{allCatLabel[c]}
+            </button>
+          ))}
+        </div>
+      </div>
+      {filtered.length===0
+        ?<div className="empty"><div className="empty-icon">{bizType==="sales"?"🛒":"⚙️"}</div><div className="empty-text">{t.no_biz}</div></div>
+        :<div className="biz-list">
+          {filtered.map((b,i)=>(
+            <BizCard key={b.id} biz={b} t={t} lang={lang} style={{animationDelay:`${i*.05}s`}} onClick={()=>setSelected(b)}/>
+          ))}
+        </div>}
+    </div>
+  );
+}
+
+function BizCard({biz:b,t,lang,style,onClick}){
+  const open=isOpen(b.schedule);
+  return(
+    <div className="card" style={style}>
+      <div className="biz-cover">
+        {b.cover?<img src={b.cover} alt=""/>:<div style={{fontSize:42,opacity:.3}}>{BIZ_ICONS[b.category]}</div>}
+        <div className="biz-logo-abs">{BIZ_ICONS[b.category]}</div>
+        <div className={`biz-status-badge ${open?"open-badge":"closed-badge"}`}>{open?t.open:t.closed}</div>
+      </div>
+      <div className="biz-body">
+        <div className="biz-name">{b.name}</div>
+        <div className="biz-meta">
+          <span style={{color:"var(--text3)",fontSize:12}}>{catLabel(b.category,t)}</span>
+          <span className="biz-rating">⭐ {b.rating}</span>
+        </div>
+        <div className="biz-desc">{b.description}</div>
+        <div className="biz-actions">
+          <button className="btn btn-primary btn-sm" onClick={onClick}>{lang==="ru"?"Открыть":"Ашу"}</button>
+          <a className="btn btn-green btn-sm" href={`https://wa.me/${waPhone(b.whatsapp)}`} target="_blank">💬 WA</a>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function catLabel(cat,t){
+  return {store:t.store,pharmacy:t.pharmacy,building:t.building,clothes:t.clothes,food:t.food,
+    cafe:t.cafe,sto:t.sto,dental:t.dental,beauty:t.beauty,services:t.services,other:t.other}[cat]||cat;
+}
+
+function BizPage({biz:b,prods,t,lang}){
+  const dayN=lang==="ru"?DAY_RU:DAY_KK;
+  const [showOrder,setShowOrder]=useState(false);
+  const [cart,setCart]=useState({});
+  const [showReview,setShowReview]=useState(false);
+  const [reviews,setReviews]=useState(()=>{
+    try{const all=JSON.parse(localStorage.getItem("navi_reviews")||"{}");return all[b.id]||[]}catch(e) {return[]}
+  });
+  const avgRating=reviews.length>0?(reviews.reduce((s,r)=>s+r.stars,0)/reviews.length).toFixed(1):b.rating;
+
+  function addReview(stars,text){
+    const r={id:Math.random().toString(36).slice(2),stars,text,author:lang==="ru"?"Житель":"Тұрғын",date:new Date().toLocaleDateString()};
+    const updated=[r,...reviews];
+    setReviews(updated);
+    const all=JSON.parse(localStorage.getItem("navi_reviews")||"{}");
+    all[b.id]=updated;
+    localStorage.setItem("navi_reviews",JSON.stringify(all));
+    setShowReview(false);
+  }
+
+  function addToCart(pid){setCart(c=>({...c,[pid]:(c[pid]||0)+1}))}
+  function removeFromCart(pid){setCart(c=>{const n={...c};if(n[pid]>1)n[pid]--;else delete n[pid];return n;})}
+  const cartCount=Object.values(cart).reduce((a,b)=>a+b,0);
+  const cartTotal=Object.entries(cart).reduce((sum,[pid,qty])=>{const p=prods.find(x=>x.id===pid);return sum+(p?p.price*qty:0);},0);
+
+  function sendOrder(name,address){
+    const lines=Object.entries(cart).map(([pid,qty])=>{
+      const p=prods.find(x=>x.id===pid);
+      return `• ${p.name} x${qty} = ${(p.price*qty).toLocaleString()} ₸`;
+    });
+    const msg=[
+      `🛒 Заказ из ${b.name}`,``,
+      `👤 Заказчик: ${name}`,
+      `📍 Адрес: ${address}`,``,
+      ...lines,``,
+      `💰 Итого: ${cartTotal.toLocaleString()} ₸`,``,
+      b.kaspi_phone?`💳 Оплата Kaspi: ${b.kaspi_phone}`:``,
+      b.delivery_price?`🛵 Доставка: ${b.delivery_price.toLocaleString()} ₸`:lang==="ru"?"🛵 Стоимость доставки: уточнить у продавца":"🛵 Жеткізу құны: сатушыдан сұраңыз",
+      `💰 Итого с доставкой: ${(cartTotal+Number(b.delivery_price||0)).toLocaleString()} ₸`
+    ].filter(x=>x!==undefined).join('\n');
+    window.open(`https://wa.me/${waPhone(b.whatsapp)}?text=${encodeURIComponent(msg)}`,"_blank");
+    setShowOrder(false);
+    setCart({});
+  }
+
+  return(
+    <div style={{paddingBottom:24}}>
+      <div className="biz-page-cover">
+        {b.cover?<img src={b.cover} alt=""/>:<div style={{fontSize:56,opacity:.25}}>{BIZ_ICONS[b.category]}</div>}
+        <div className="biz-page-logo">{BIZ_ICONS[b.category]}</div>
+      </div>
+      <div className="biz-page-info">
+        <div className="biz-page-name">{b.name}</div>
+        <div className="biz-meta" style={{marginBottom:10}}>
+          <span style={{color:"var(--text3)",fontSize:12}}>{catLabel(b.category,t)}</span>
+          <span className="biz-rating">⭐ {avgRating} {reviews.length>0&&<span style={{fontSize:11,color:"var(--text3)"}}>({reviews.length})</span>}</span>
+          <span className={`biz-status-badge ${isOpen(b.schedule)?"open-badge":"closed-badge"}`} style={{position:"static"}}>{isOpen(b.schedule)?t.open:t.closed}</span>
+        </div>
+        <div style={{fontSize:14,color:"var(--text2)",marginBottom:12}}>{b.description}</div>
+        {b.address&&<div className="contact-row">📍 {b.address}</div>}
+        {b.phone&&<a className="contact-row" href={`tel:${b.phone}`}>📞 {b.phone}</a>}
+        <div style={{marginTop:12}}>
+          <div className="form-label">{t.schedule}</div>
+          <div className="schedule-grid">
+            {DAYS.map(d=>b.schedule&&b.schedule[d]&&(
+              <div key={d} className="schedule-row">
+                <strong>{dayN[d]}:</strong> {b.schedule[d].open?`${b.schedule[d].from}–${b.schedule[d].to}`:(lang==="ru"?"Выходной":"Демалыс")}
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+      {prods.length>0&&(
+        <div className="products-section">
+          <div className="sec-title">{lang==="ru"?"Товары и услуги":"Тауарлар мен қызметтер"}</div>
+          <div className="products-grid">
+            {prods.map(p=>(
+              <div key={p.id} className="prod-card" style={{position:"relative"}}>
+                {p.photo
+                  ?<img src={p.photo} style={{width:"100%",aspectRatio:"1",objectFit:"cover",display:"block"}} alt={p.name}/>
+                  :<div className="prod-ph">🛍️</div>}
+                <div className="prod-info">
+                  <div className="prod-name">{p.name}</div>
+                  {p.price>0&&<div className="prod-price">{p.price.toLocaleString()} ₸{p.unit?` / ${p.unit}`:""}</div>}
+                </div>
+                {b.delivery&&(
+                  <div style={{display:"flex",alignItems:"center",justifyContent:"center",gap:6,padding:"6px 10px 10px"}}>
+                    {cart[p.id]?(
+                      <>
+                        <button className="qty-btn" onClick={()=>removeFromCart(p.id)}>−</button>
+                        <span style={{fontFamily:"var(--font-d)",fontSize:14,fontWeight:700,minWidth:20,textAlign:"center"}}>{cart[p.id]}</span>
+                        <button className="qty-btn" style={{background:"var(--accent)",borderColor:"var(--accent)",color:"#fff"}} onClick={()=>addToCart(p.id)}>+</button>
+                      </>
+                    ):(
+                      <button className="btn btn-outline btn-sm" style={{width:"100%",justifyContent:"center"}} onClick={()=>addToCart(p.id)}>
+                        {lang==="ru"?"+ В заказ":"+ Тапсырысқа"}
+                      </button>
+                    )}
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+      <div style={{padding:"12px 20px"}}>
+        <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",marginBottom:10}}>
+          <div className="sec-title" style={{margin:0}}>
+            ⭐ {lang==="ru"?"Отзывы":"Пікірлер"} {reviews.length>0&&`(${reviews.length})`}
+          </div>
+          <button className="btn btn-outline btn-sm" onClick={()=>setShowReview(!showReview)}>
+            {showReview?"✕":(lang==="ru"?"+ Оставить отзыв":"+ Пікір қалдыру")}
+          </button>
+        </div>
+        {showReview&&<ReviewForm lang={lang} onAdd={addReview}/>}
+        {reviews.length===0&&!showReview&&(
+          <div style={{fontSize:13,color:"var(--text3)",textAlign:"center",padding:"10px 0"}}>
+            {lang==="ru"?"Отзывов пока нет. Будьте первым!":"Пікірлер жоқ. Бірінші болыңыз!"}
+          </div>
+        )}
+        {reviews.slice(0,3).map(r=>(
+          <div key={r.id} className="review-item">
+            <div className="review-stars">{"⭐".repeat(r.stars)}{"☆".repeat(5-r.stars)}</div>
+            {r.text&&<div className="review-text">{r.text}</div>}
+            <div className="review-author">{r.author} · {r.date}</div>
+          </div>
+        ))}
+        {reviews.length>3&&(
+          <div style={{fontSize:12,color:"var(--accent)",textAlign:"center",marginTop:6,cursor:"pointer"}}>
+            {lang==="ru"?`Ещё ${reviews.length-3} отзыва`:`Тағы ${reviews.length-3} пікір`}
+          </div>
+        )}
+      </div>
+      <div style={{padding:"0 20px",display:"flex",flexDirection:"column",gap:10}}>
+        {b.delivery&&cartCount>0&&(
+          <button className="btn btn-primary btn-full" onClick={()=>setShowOrder(true)} style={{fontSize:15,position:"relative"}}>
+            🛒 {lang==="ru"?"Оформить заказ":"Тапсырыс беру"} · {(cartTotal+Number(b.delivery_price||0)).toLocaleString()} ₸
+            <span style={{position:"absolute",top:-8,right:12,background:"#fff",color:"var(--accent)",borderRadius:"50%",width:22,height:22,display:"flex",alignItems:"center",justifyContent:"center",fontSize:12,fontWeight:700,border:"2px solid var(--accent)"}}>{cartCount}</span>
+          </button>
+        )}
+        {b.whatsapp?(<a className="btn btn-green btn-full" href={`https://wa.me/${waPhone(b.whatsapp)}`} target="_blank">💬 {t.write_wa}</a>):(<div style={{fontSize:12,color:"var(--text3)",textAlign:"center",padding:8}}>{lang==="ru"?"WhatsApp не указан":"WhatsApp көрсетілмеген"}</div>)}
+      </div>
+      {showOrder&&<OrderModal biz={b} prods={prods} cart={cart} cartTotal={cartTotal} lang={lang} onSend={sendOrder} onClose={()=>setShowOrder(false)} addToCart={addToCart} removeFromCart={removeFromCart}/>}
+    </div>
+  );
+}
+
+function ReviewForm({lang,onAdd}){
+  const [stars,setStars]=useState(0);
+  const [text,setText]=useState("");
+  return(
+    <div style={{background:"var(--bg3)",borderRadius:"var(--radius-sm)",padding:14,marginBottom:12}}>
+      <div style={{marginBottom:8,fontSize:13,fontWeight:600}}>{lang==="ru"?"Ваша оценка:":"Сіздің бағаңыз:"}</div>
+      <div style={{display:"flex",gap:4,marginBottom:10}}>
+        {[1,2,3,4,5].map(s=>(
+          <button key={s} className="star-btn" onClick={()=>setStars(s)}>
+            {s<=stars?"⭐":"☆"}
+          </button>
+        ))}
+      </div>
+      <textarea className="form-input" style={{minHeight:60,fontSize:13,marginBottom:8}}
+        placeholder={lang==="ru"?"Ваш комментарий (необязательно)":"Пікіріңіз (міндетті емес)"}
+        value={text} onChange={e=>setText(e.target.value)}/>
+      <button className="btn btn-primary btn-full" disabled={stars===0}
+        style={{opacity:stars>0?1:0.5}}
+        onClick={()=>{if(stars>0)onAdd(stars,text.trim())}}>
+        {lang==="ru"?"Отправить отзыв":"Пікір жіберу"}
+      </button>
+    </div>
+  );
+}
+
+function OrderModal({biz:b,prods,cart,cartTotal,lang,onSend,onClose,addToCart,removeFromCart}){
+  const [name,setName]=useState("");
+  const [address,setAddress]=useState("");
+  const cartItems=Object.entries(cart).filter(([,qty])=>qty>0);
+
+  function submit(){
+    if(!name.trim()||!address.trim())return;
+    onSend(name,address);
+  }
+
+  return(
+    <div className="overlay" onClick={e=>e.target===e.currentTarget&&onClose()}>
+      <div className="delivery-modal">
+        <div className="modal-handle"/>
+        <div className="modal-title">🛵 {lang==="ru"?"Заказ с доставкой":"Жеткізілімді тапсырыс"}</div>
+
+        {b.kaspi_phone&&(
+          <div className="kaspi-box">
+            <div style={{fontSize:28}}>💳</div>
+            <div>
+              <div className="kaspi-label">Kaspi {lang==="ru"?"оплата":"төлем"}</div>
+              <div className="kaspi-number">{b.kaspi_phone}</div>
+            </div>
+          </div>
+        )}
+
+        <div style={{marginBottom:14}}>
+          <div className="sec-title" style={{marginBottom:8}}>{lang==="ru"?"Ваш заказ":"Сіздің тапсырысыңыз"}</div>
+          {cartItems.length===0&&(
+            <div style={{fontSize:13,color:"var(--text3)",textAlign:"center",padding:"10px 0"}}>
+              {lang==="ru"?"Добавьте товары со страницы магазина":"Дүкен бетінен тауарлар қосыңыз"}
+            </div>
+          )}
+          {cartItems.map(([pid,qty])=>{
+            const p=prods.find(x=>x.id===pid);
+            if(!p)return null;
+            return(
+              <div key={pid} className="cart-item">
+                <div className="cart-img">{p.photo?<img src={p.photo} alt=""/>:"🛍️"}</div>
+                <div style={{flex:1}}>
+                  <div style={{fontSize:13,fontWeight:600}}>{p.name}</div>
+                  <div style={{fontSize:12,color:"var(--text2)"}}>{p.price.toLocaleString()} ₸ × {qty}</div>
+                  <div style={{fontSize:13,color:"var(--accent)",fontWeight:700}}>{(p.price*qty).toLocaleString()} ₸</div>
+                </div>
+                <button className="qty-btn" onClick={()=>removeFromCart(pid)}>−</button>
+                <span style={{fontFamily:"var(--font-d)",fontSize:14,fontWeight:700,minWidth:20,textAlign:"center"}}>{qty}</span>
+                <button className="qty-btn" style={{background:"var(--accent)",borderColor:"var(--accent)",color:"#fff"}} onClick={()=>addToCart(pid)}>+</button>
+              </div>
+            );
+          })}
+          {cartTotal>0&&(
+            <div style={{marginTop:8}}>
+              <div className="order-total">
+                <span style={{fontSize:13,color:"var(--text2)"}}>{lang==="ru"?"Товары":"Тауарлар"} ({cartItems.length})</span>
+                <span style={{fontWeight:700}}>{cartTotal.toLocaleString()} ₸</span>
+              </div>
+              {Number(b.delivery_price)>0?(
+                <div className="order-total" style={{marginTop:4,background:"var(--bg3)"}}>
+                  <span style={{fontSize:13,color:"var(--text2)"}}>🛵 {lang==="ru"?"Доставка":"Жеткізілім"}</span>
+                  <span style={{fontSize:13,fontWeight:700}}>{Number(b.delivery_price).toLocaleString()} ₸</span>
+                </div>
+              ):(
+                <div style={{fontSize:11,color:"var(--text3)",textAlign:"center",marginTop:4}}>
+                  * {lang==="ru"?"Стоимость доставки уточните у продавца":"Жеткізу құнын сатушыдан сұраңыз"}
+                </div>
+              )}
+              <div className="order-total" style={{marginTop:4,background:"var(--accent-bg)",border:"1.5px solid var(--accent)"}}>
+                <span style={{fontWeight:700,fontSize:14}}>{lang==="ru"?"Итого к оплате":"Төлем сомасы"}</span>
+                <span style={{fontFamily:"var(--font-d)",fontSize:16,fontWeight:700,color:"var(--accent)"}}>
+                  {(cartTotal+Number(b.delivery_price||0)).toLocaleString()} ₸
+                </span>
+              </div>
+            </div>
+          )}
+        </div>
+
+        <div className="form-group">
+          <label className="form-label">{lang==="ru"?"Ваше имя":"Сіздің атыңыз"}</label>
+          <input className="form-input" placeholder={lang==="ru"?"Например: Марат А.":"Мысалы: Марат А."} value={name} onChange={e=>setName(e.target.value)}/>
+        </div>
+        <div className="form-group">
+          <label className="form-label">{lang==="ru"?"Адрес доставки":"Жеткізу мекенжайы"}</label>
+          <input className="form-input" placeholder={lang==="ru"?"Например: ул. Молдагуловой, 12":"Мысалы: Молдағұлова к-сі, 12"} value={address} onChange={e=>setAddress(e.target.value)}/>
+        </div>
+
+        <div className="modal-actions">
+          <button className="btn btn-outline" style={{flex:1}} onClick={onClose}>{lang==="ru"?"Отмена":"Болдырмау"}</button>
+          <button className="btn btn-primary" style={{flex:2}} onClick={submit} disabled={!name.trim()||!address.trim()}>
+            💬 {lang==="ru"?"Отправить в WhatsApp":"WhatsApp жіберу"}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function ScheduleEditor({lang,value,onChange}){
+  const days=["mon","tue","wed","thu","fri","sat","sun"];
+  const dayRu={mon:"Пн",tue:"Вт",wed:"Ср",thu:"Чт",fri:"Пт",sat:"Сб",sun:"Вс"};
+  const dayKk={mon:"Дс",tue:"Сс",wed:"Ср",thu:"Бс",fri:"Жм",sat:"Сб",sun:"Жс"};
+  const dayN=lang==="ru"?dayRu:dayKk;
+
+  function toggle(d){
+    const cur=value[d]||{open:false,from:"09:00",to:"18:00"};
+    onChange({...value,[d]:{...cur,open:!cur.open}});
+  }
+  function setTime(d,key,v){
+    const cur=value[d]||{open:true,from:"09:00",to:"18:00"};
+    onChange({...value,[d]:{...cur,[key]:v}});
+  }
+
+  return(
+    <div className="schedule-editor">
+      {days.map(d=>{
+        const s=value[d]||{open:false,from:"09:00",to:"18:00"};
+        return(
+          <div key={d} className="schedule-row-edit">
+            <span className="schedule-day-label">{dayN[d]}</span>
+            <button className="schedule-toggle"
+              style={{background:s.open?"var(--accent)":"var(--border)"}}
+              onClick={()=>toggle(d)}>
+              <span style={{position:"absolute",top:2,left:s.open?18:2,width:16,height:16,borderRadius:"50%",background:"#fff",transition:"left .2s"}}/>
+            </button>
+            {s.open?(
+              <>
+                <input className="schedule-time-input" type="time" value={s.from||"09:00"} onChange={e=>setTime(d,"from",e.target.value)}/>
+                <span style={{fontSize:12,color:"var(--text3)"}}>–</span>
+                <input className="schedule-time-input" type="time" value={s.to||"18:00"} onChange={e=>setTime(d,"to",e.target.value)}/>
+              </>
+            ):(
+              <span style={{flex:1,fontSize:12,color:"var(--text3)",paddingLeft:8}}>{lang==="ru"?"Выходной":"Демалыс"}</span>
+            )}
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+function BizAuth({t,lang,onSuccess,setAuthState}){
+  const [step,setStep]=useState("phone");
+  const [phone,setPhone]=useState("");
+  const [pin,setPin]=useState(["","","",""]);
+  const [pinConfirm,setPinConfirm]=useState(["","","",""]);
+  const [error,setError]=useState("");
+  const pinRefs=[useRef(),useRef(),useRef(),useRef()];
+  const confRefs=[useRef(),useRef(),useRef(),useRef()];
+
+  function goNext(){
+    const clean=phone.replace(/[^0-9]/g,"");
+    if(clean.length<10)return;
+    const saved=localStorage.getItem("navi_pin_"+clean);
+    setStep(saved?"pin_enter":"pin_create");
+  }
+
+  function changePin(refs,arr,setArr,i,val){
+    if(!/^[0-9]*$/.test(val))return;
+    const n=[...arr];n[i]=val.slice(-1);setArr(n);
+    if(val&&i<3)refs[i+1].current.focus();
+  }
+  function backPin(refs,arr,i,e){
+    if(e.key==="Backspace"&&!arr[i]&&i>0)refs[i-1].current.focus();
+  }
+
+  function submitCreate(){
+    const p=pin.join("");
+    const pc=pinConfirm.join("");
+    if(p.length!==4){setError(lang==="ru"?"Введите 4 цифры":"4 сан енгізіңіз");return;}
+    if(p!==pc){setError(lang==="ru"?"Пин-коды не совпадают":"Пин-кодтар сәйкес келмейді");setPinConfirm(["","","",""]);confRefs[0].current.focus();return;}
+    const clean=phone.replace(/[^0-9]/g,"");
+    localStorage.setItem("navi_pin_"+clean,p);
+    onSuccess({phone:clean});
+  }
+
+  function submitEnter(){
+    const p=pin.join("");
+    if(p.length!==4)return;
+    const clean=phone.replace(/[^0-9]/g,"");
+    const saved=localStorage.getItem("navi_pin_"+clean);
+    if(p===saved){setError("");onSuccess({phone:clean});}
+    else{setError(lang==="ru"?"Неверный пин-код":"Қате пин-код");setPin(["","","",""]);pinRefs[0].current.focus();}
+  }
+
+  const PinRow=({refs,arr,setArr})=>(
+    <div className="code-inputs">
+      {arr.map((c,i)=>(
+        <input key={i} ref={refs[i]} className="code-digit" type="password" inputMode="numeric"
+          value={c} maxLength={1}
+          onChange={e=>changePin(refs,arr,setArr,i,e.target.value)}
+          onKeyDown={e=>backPin(refs,arr,i,e)}/>
+      ))}
+    </div>
+  );
+
+  if(step==="phone") return(
+    <div className="auth-screen">
+      <div className="auth-icon">🏢</div>
+      <div className="auth-title">{t.entrepreneur}</div>
+      <div className="auth-sub">{lang==="ru"?"Введите номер телефона":"Телефон нөмірін енгізіңіз"}</div>
+      <div style={{width:"100%",display:"flex",alignItems:"center",border:"1.5px solid var(--border)",borderRadius:"var(--radius-sm)",background:"var(--bg3)"}}>
+        <span style={{padding:"11px 4px 11px 14px",color:"var(--text2)",fontWeight:600,fontSize:14,flexShrink:0}}>+7</span>
+        <input type="tel" style={{flex:1,padding:"11px 14px 11px 2px",border:"none",background:"transparent",color:"var(--text)",fontSize:14,outline:"none",fontFamily:"var(--font-b)"}}
+          placeholder="700 000 00 00"
+          value={phone.replace(/^[+]?7?/,"").replace(/[^0-9]/g,"")}
+          onChange={e=>setPhone("7"+e.target.value.replace(/[^0-9]/g,""))}
+          onKeyDown={e=>e.key==="Enter"&&goNext()}/>
+      </div>
+      <button className="btn btn-primary btn-full" onClick={goNext}
+        style={{opacity:phone.replace(/[^0-9]/g,"").length>=10?1:0.5}}>
+        {lang==="ru"?"Далее →":"Келесі →"}
+      </button>
+      <button className="btn btn-outline btn-full" onClick={()=>setAuthState("idle")}>{t.cancel}</button>
+    </div>
+  );
+
+  if(step==="pin_create") return(
+    <div className="auth-screen">
+      <div className="auth-icon">🔐</div>
+      <div className="auth-title">{lang==="ru"?"Создайте пин-код":"Пин-код жасаңыз"}</div>
+      <div className="auth-sub">{lang==="ru"?"4 цифры для защиты кабинета":"Кабинетті қорғайтын 4 сан"}</div>
+      <PinRow refs={pinRefs} arr={pin} setArr={setPin}/>
+      <div style={{width:"100%"}}>
+        <div className="form-label" style={{marginBottom:8,textAlign:"center"}}>{lang==="ru"?"Повторите пин-код":"Пин-кодты қайталаңыз"}</div>
+        <PinRow refs={confRefs} arr={pinConfirm} setArr={setPinConfirm}/>
+      </div>
+      {error&&<div style={{color:"var(--red)",fontSize:13,fontWeight:600,textAlign:"center"}}>⚠️ {error}</div>}
+      <button className="btn btn-primary btn-full" onClick={submitCreate}>{lang==="ru"?"Сохранить и войти":"Сақтап кіру"}</button>
+      <button className="btn btn-outline btn-full" onClick={()=>{setStep("phone");setError("");setPin(["","","",""]);setPinConfirm(["","","",""]);}}>← {lang==="ru"?"Назад":"Артқа"}</button>
+    </div>
+  );
+
+  return(
+    <div className="auth-screen">
+      <div className="auth-icon">🔒</div>
+      <div className="auth-title">{lang==="ru"?"Введите пин-код":"Пин-кодты енгізіңіз"}</div>
+      <div className="auth-sub">+7{phone.replace(/^[+]?7?/,"")}</div>
+      <PinRow refs={pinRefs} arr={pin} setArr={setPin}/>
+      {error&&<div style={{color:"var(--red)",fontSize:13,fontWeight:600,textAlign:"center"}}>⚠️ {error}</div>}
+      <button className="btn btn-primary btn-full" onClick={submitEnter}
+        style={{opacity:pin.join("").length===4?1:0.5}}>
+        {lang==="ru"?"Войти →":"Кіру →"}
+      </button>
+      <button className="btn btn-outline btn-full" onClick={()=>{setStep("phone");setPin(["","","",""]);setError("");}}>← {lang==="ru"?"Другой номер":"Басқа нөмір"}</button>
+    </div>
+  );
+}
+
+function BizCabinet({t,lang,bizUser,myBiz,prods,onLogout,onSaveBiz,onSaveProds,showToast}){
+  const [editing,setEditing]=useState(false);
+  const phone=bizUser.phone.replace(/[^\d]/g,'');
+  const defaultForm={name:"",category:"store",description:"",address:"",whatsapp:"",phone:phone,delivery:false,kaspi_phone:"",delivery_price:""};
+  const [form,setForm]=useState(myBiz?{...defaultForm,...myBiz}:defaultForm);
+  
+  useEffect(()=>{if(myBiz&&!form.name)setForm({...defaultForm,...myBiz});},[myBiz?.id]);
+  const subOk=myBiz&&new Date(myBiz.subscription_expires_at)>new Date();
+  const set=k=>e=>setForm(f=>({...f,[k]:e.target.value}));
+
+  function extendSub(period){
+    const msg=`Продление бизнес-страницы: ${myBiz?.name||bizUser.phone}. ${period==="month"?"Месяц — 3000 тг":"Год — 25000 тг"}`;
+    window.open(`https://wa.me/${waPhone(ADMIN_WA)}?text=${encodeURIComponent(msg)}`,"_blank");
+  }
+
+  
+  useEffect(()=>{if(!myBiz)setEditing(true);},[]);
+
+  return(
+    <div className="cabinet">
+      <div className="cab-header">
+        <div className="cab-avatar">👤</div>
+        <div style={{flex:1}}>
+          <div className="cab-name">{myBiz?.name||(lang==="ru"?"Мой бизнес":"Менің бизнесім")}</div>
+          <div className="cab-phone">+{bizUser.phone.replace(/[^\d]/g,"")}</div>
+        </div>
+        <button className="btn btn-danger btn-sm" onClick={onLogout}>🚪 {t.logout}</button>
+      </div>
+
+      <div className="sub-card">
+        <div style={{fontSize:28}}>{subOk?"✅":"❌"}</div>
+        <div style={{flex:1}}>
+          <div style={{fontSize:11,fontWeight:700,textTransform:"uppercase",letterSpacing:.5,color:"var(--text3)"}}>{lang==="ru"?"Подписка":"Жазылым"}</div>
+          <div className={`sub-value${!subOk?" exp":""}`}>
+            {myBiz
+          ?(subOk
+            ?(daysLeft(myBiz.subscription_expires_at)<=14
+              ?(lang==="ru"?`🎁 Тест. период — до ${new Date(myBiz.subscription_expires_at).toLocaleDateString()}`:`🎁 Сынақ кезеңі — ${new Date(myBiz.subscription_expires_at).toLocaleDateString()} дейін`)
+              :`${t.sub_active} ${new Date(myBiz.subscription_expires_at).toLocaleDateString()}`)
+            :t.sub_exp)
+          :(lang==="ru"?"Заполните данные ниже и нажмите Сохранить":"Төмендегі деректерді толтырып, Сақтауды басыңыз")}
+          </div>
+        </div>
+        {(!subOk||daysLeft(myBiz?.subscription_expires_at)<=5)&&myBiz&&(
+          <button className="btn btn-primary btn-sm" onClick={()=>extendSub("month")}>{t.extend_sub}</button>
+        )}
+      </div>
+
+      <button className="btn btn-outline btn-full" onClick={()=>setEditing(!editing)} style={{justifyContent:"center"}}>
+        {editing?"✕ "+t.cancel:"✏️ "+t.edit}
+      </button>
+
+      {editing&&(
+        <div style={{background:"var(--bg2)",borderRadius:"var(--radius)",padding:16,display:"flex",flexDirection:"column",gap:10}}>
+          {[[t.name,"name","text"],[t.description,"description","textarea"],[t.address,"address","text"],
+            [lang==="ru"?"📱 WhatsApp для заказов":"📱 Тапсырыстар үшін WhatsApp","whatsapp","tel"],
+            [t.phone,"phone","tel"],
+            [lang==="ru"?"💳 Номер Kaspi (для оплаты)":"💳 Kaspi нөмірі","kaspi_phone","tel"],
+            [lang==="ru"?"🛵 Стоимость доставки (тг)":"🛵 Жеткізу құны (тг)","delivery_price","number"]
+          ].map(([label,key,type])=>(
+            <div key={key} className="form-group" style={{margin:0}}>
+              <label className="form-label">{label}</label>
+              {type==="textarea"?(
+                <textarea className="form-input" style={{minHeight:70}} value={form[key]||""} onChange={set(key)}/>
+              ):type==="tel"?(
+                <div style={{display:"flex",alignItems:"center",border:"1.5px solid var(--border)",borderRadius:"var(--radius-sm)",background:"var(--bg3)",overflow:"hidden",transition:"border-color .2s"}}
+                  onFocusCapture={e=>e.currentTarget.style.borderColor="var(--accent)"}
+                  onBlurCapture={e=>e.currentTarget.style.borderColor="var(--border)"}>
+                  <span style={{padding:"11px 4px 11px 14px",color:"var(--text2)",fontWeight:600,fontSize:14,flexShrink:0}}>+7</span>
+                  <input type="tel" style={{flex:1,padding:"11px 14px 11px 2px",border:"none",background:"transparent",color:"var(--text)",fontSize:14,outline:"none",fontFamily:"var(--font-b)"}}
+                    placeholder="700 000 00 00"
+                    value={(form[key]||"").replace(/^\+?7?/,"").replace(/[^\d]/g,"")}
+                    onChange={e=>{const v=e.target.value.replace(/[^\d]/g,"");set(key)({target:{value:"7"+v}});}}/>
+                </div>
+              ):(
+                <input type={type} className="form-input" value={form[key]||""} onChange={set(key)}/>
+              )}
+            </div>
+          ))}
+          <div className="form-group" style={{margin:0}}>
+            <label className="form-label">{t.category}</label>
+            <select className="form-input" value={form.category} onChange={set("category")}>
+              <optgroup label={lang==="ru"?"— Продажи —":"— Сату —"}>
+                {["store","pharmacy","building","clothes","food","other"].map(c=><option key={c} value={c}>{t[c]||c}</option>)}
+              </optgroup>
+              <optgroup label={lang==="ru"?"— Услуги —":"— Қызметтер —"}>
+                {["cafe","sto","dental","beauty","services","other"].map(c=><option key={c} value={c}>{t[c]||c}</option>)}
+              </optgroup>
+            </select>
+          </div>
+          <div className="form-group" style={{margin:0}}>
+            <label className="form-label">📅 {lang==="ru"?"Расписание работы":"Жұмыс кестесі"}</label>
+            <ScheduleEditor lang={lang} value={form.schedule||{}} onChange={v=>setForm(f=>({...f,schedule:v}))}/>
+          </div>
+          <button className="btn btn-primary" onClick={async ()=>{
+            onSaveBiz({...form,delivery_price:Number(form.delivery_price||0),bizType:SALES_CATS.includes(form.category)?'sales':'services'});
+            setEditing(false);
+            showToast(lang==="ru"?"✅ Страница сохранена":"✅ Бет сақталды");
+          }}>{t.save}</button>
+        </div>
+      )}
+
+      <div style={{background:"var(--bg2)",borderRadius:"var(--radius)",padding:"14px 16px",display:"flex",alignItems:"center",justifyContent:"space-between"}}>
+        <div>
+          <div style={{fontWeight:700,fontSize:14}}>🛵 {lang==="ru"?"Доставка":"Жеткізілім"}</div>
+          <div style={{fontSize:12,color:"var(--text3)"}}>{lang==="ru"?"Показывать кнопку заказа":"Тапсырыс батырмасын көрсету"}</div>
+        </div>
+        <button onClick={()=>{
+            const newVal=!form.delivery;
+            setForm(f=>({...f,delivery:newVal}));
+            onSaveBiz({...form,delivery:newVal});
+          }}
+          style={{width:52,height:28,borderRadius:14,background:form.delivery?"var(--accent)":"var(--border)",border:"none",cursor:"pointer",transition:"background .2s",position:"relative"}}>
+          <span style={{position:"absolute",top:3,left:form.delivery?26:3,width:22,height:22,borderRadius:"50%",background:"#fff",transition:"left .2s",boxShadow:"0 1px 4px rgba(0,0,0,.2)"}}/>
+        </button>
+      </div>
+
+      <div style={{background:"var(--bg2)",borderRadius:"var(--radius)",padding:16}}>
+        <div className="sec-title">{myBiz&&SERVICE_CATS.includes(myBiz.category)?(lang==="ru"?"Услуги и цены":"Қызметтер мен бағалар"):(lang==="ru"?"Витрина товаров":"Тауарлар витринасы")}</div>
+        {!myBiz&&<div style={{fontSize:13,color:"var(--accent)",marginBottom:10,padding:"8px 12px",background:"var(--accent-bg)",borderRadius:8,fontWeight:600}}>
+          ⚠️ {lang==="ru"?"Сначала заполните форму выше и нажмите Сохранить":"Алдымен жоғарыдағы форманы толтырып, Сақтауды басыңыз"}
+        </div>}
+        {prods.map(p=>(
+          <div key={p.id} style={{display:"flex",alignItems:"center",gap:10,marginBottom:10,background:"var(--bg3)",borderRadius:10,padding:"8px 10px"}}>
+            <div style={{width:44,height:44,borderRadius:8,background:"var(--bg2)",display:"flex",alignItems:"center",justifyContent:"center",fontSize:18,overflow:"hidden",flexShrink:0}}>
+              {p.photo?<img src={p.photo} style={{width:"100%",height:"100%",objectFit:"cover"}} alt=""/>:"🛍️"}
+            </div>
+            <div style={{flex:1}}>
+              <div style={{fontSize:13,fontWeight:600}}>{p.name}</div>
+              <div style={{fontSize:12,color:"var(--accent)"}}>{p.price?.toLocaleString()} ₸ {p.unit?`/ ${p.unit}`:""}</div>
+            </div>
+            <button className="btn btn-danger btn-sm" onClick={async()=>{
+              await sb.delete("products",p.id);
+              onSaveProds(prev=>prev.filter(x=>x.id!==p.id));
+            }}>✕</button>
+          </div>
+        ))}
+        <AddProd t={t} lang={lang} isService={myBiz&&SERVICE_CATS.includes(myBiz.category)} onAdd={async prod=>{
+          if(!myBiz){
+            showToast(lang==="ru"?"Сначала сохраните страницу бизнеса":"Алдымен бизнес бетін сақтаңыз");
+            return;
+          }
+          const newProd={...prod,business_id:myBiz.id,price:Number(prod.price||0)};
+          const saved=await sb.insert("products",newProd);
+          if(saved&&saved.id){
+            onSaveProds(prev=>[...prev,saved]);
+            showToast(lang==="ru"?"✅ Товар добавлен":"✅ Тауар қосылды");
+          }
+        }}/>
+      </div>
+
+      <div style={{borderTop:"1px solid var(--border)",paddingTop:14,marginTop:4}}>
+        <button className="btn btn-full" style={{background:"var(--red-bg)",color:"var(--red)",border:"1.5px solid var(--red)",justifyContent:"center"}}
+          onClick={()=>{
+            if(!confirm(lang==="ru"
+              ?"Удалить аккаунт? Ваша бизнес-страница будет удалена безвозвратно."
+              :"Аккаунтты жою керек пе? Бизнес бетіңіз біржола жойылады."))return;
+            if(myBiz){
+              const bizs=JSON.parse(localStorage.getItem("navi_bizs")||"[]");
+              const prods=JSON.parse(localStorage.getItem("navi_prods")||"[]");
+              localStorage.setItem("navi_bizs",JSON.stringify(bizs.filter(b=>b.id!==myBiz.id)));
+              localStorage.setItem("navi_prods",JSON.stringify(prods.filter(p=>p.business_id!==myBiz.id)));
+            }
+            localStorage.removeItem("navi_biz_user");
+            onLogout();
+          }}>
+          🗑 {lang==="ru"?"Удалить аккаунт":"Аккаунтты жою"}
+        </button>
+        <div style={{fontSize:11,color:"var(--text3)",textAlign:"center",marginTop:6}}>
+          {lang==="ru"?"Это действие нельзя отменить":"Бұл әрекетті болдырмау мүмкін емес"}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function AddProd({t,lang,onAdd,isService}){
+  const [open,setOpen]=useState(false);
+  const [name,setName]=useState("");
+  const [price,setPrice]=useState("");
+  const [unit,setUnit]=useState("шт");
+  const [photo,setPhoto]=useState(null);
+  const units=["шт","кг","г","л","мл","порц.","м"];
+
+  async function handlePhoto(e){
+    const file=e.target.files[0];
+    if(!file)return;
+    const dataUrl=await compressImage(file);
+    setPhoto(dataUrl);
+  }
+
+  function submit(){
+    const trimmed=name.trim();
+    if(!trimmed){
+      alert(lang==="ru"?"Введите название товара":"Тауар атауын енгізіңіз");
+      return;
+    }
+    onAdd({name:trimmed,price:Number(price)||0,unit,photo});
+    setName("");setPrice("");setUnit("шт");setPhoto(null);
+    setOpen(false);
+  }
+
+  if(!open) return(
+    <button className="btn btn-outline btn-full" onClick={()=>setOpen(true)}>
+      {isService?(lang==="ru"?"+ Добавить услугу":"+ Қызмет қосу"):(lang==="ru"?"+ Добавить товар":"+ Тауар қосу")}
+    </button>
+  );
+
+  return(
+    <div style={{background:"var(--bg2)",border:"1.5px solid var(--accent)",borderRadius:"var(--radius-sm)",padding:14,marginTop:8}}>
+      <div style={{fontFamily:"var(--font-d)",fontSize:12,fontWeight:700,marginBottom:12,color:"var(--accent)"}}>
+        {isService?(lang==="ru"?"🛠 Новая услуга":"🛠 Жаңа қызмет"):(lang==="ru"?"📦 Новый товар":"📦 Жаңа тауар")}
+      </div>
+
+      <div style={{marginBottom:10}}>
+        <div className="form-label">{isService?(lang==="ru"?"Название услуги":"Қызмет атауы"):(lang==="ru"?"Название товара":"Тауар атауы")} *</div>
+        <input className="form-input" type="text"
+          placeholder={isService?(lang==="ru"?"Например: Стрижка мужская":"Мысалы: Ер шаш алу"):(lang==="ru"?"Например: Молоко 1л":"Мысалы: Сүт 1л")}
+          value={name}
+          onChange={e=>setName(e.target.value)}/>
+      </div>
+
+      <div style={{display:"flex",gap:8,marginBottom:10}}>
+        <div style={{flex:1}}>
+          <div className="form-label">{lang==="ru"?"Цена (тг)":"Бағасы (тг)"}</div>
+          <input className="form-input" type="number" placeholder="0"
+            value={price} onChange={e=>setPrice(e.target.value)}/>
+        </div>
+        {!isService&&<div style={{flex:1}}>
+          <div className="form-label">{lang==="ru"?"Ед. изм.":"Өлш. бірл."}</div>
+          <select className="form-input" value={unit} onChange={e=>setUnit(e.target.value)}>
+            {units.map(u=><option key={u} value={u}>{u}</option>)}
+          </select>
+        </div>}
+      </div>
+      {isService&&<div style={{marginBottom:10}}>
+        <div className="form-label">{lang==="ru"?"Описание услуги (необязательно)":"Қызмет сипаттамасы (міндетті емес)"}</div>
+        <textarea className="form-input" style={{minHeight:60}} placeholder={lang==="ru"?"Например: Длительность 45 мин, включает мытьё головы":"Мысалы: 45 мин, бас жуу кіреді"}
+          value={unit} onChange={e=>setUnit(e.target.value)}/>
+      </div>}
+
+      <div style={{marginBottom:12}}>
+        <div className="form-label">{lang==="ru"?"Фото (необязательно)":"Фото (міндетті емес)"}</div>
+        <label style={{display:"flex",alignItems:"center",gap:10,cursor:"pointer"}}>
+          <div style={{width:60,height:60,borderRadius:8,border:"2px dashed var(--border)",background:"var(--bg3)",display:"flex",alignItems:"center",justifyContent:"center",overflow:"hidden",flexShrink:0}}>
+            {photo?<img src={photo} style={{width:"100%",height:"100%",objectFit:"cover"}} alt=""/>:<span style={{fontSize:22}}>📷</span>}
+          </div>
+          <span style={{fontSize:12,color:"var(--text2)"}}>{photo?(lang==="ru"?"Фото выбрано ✓":"Фото таңдалды ✓"):(lang==="ru"?"Нажмите чтобы выбрать":"Таңдау үшін басыңыз")}</span>
+          <input type="file" accept="image/*" style={{display:"none"}} onChange={handlePhoto}/>
+        </label>
+      </div>
+
+      <div style={{display:"flex",gap:8}}>
+        <button className="btn btn-outline" style={{flex:1}} onClick={()=>{setOpen(false);setName("");setPrice("");setPhoto(null);}}>
+          {t.cancel}
+        </button>
+        <button className="btn btn-primary" style={{flex:2}} onClick={submit}>
+          💾 {t.save}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function FeedTab({t,lang,did,showToast}){
+  const [items,setItems]=useState([]);
+  const [reactions,setReactions]=useState(()=>{try{return JSON.parse(localStorage.getItem("navi_reactions"))||{}}catch(e) {return{}}});
+  const [feedLoading,setFeedLoading]=useState(true);
+
+  useEffect(()=>{loadFeed();},[]);
+  async function loadFeed(){
+    setFeedLoading(true);
+    const data=await sb.get("feed_posts","select=*&status=eq.active&order=created_at.desc&limit=50");
+    setItems(Array.isArray(data)?data:[]);
+    setFeedLoading(false);
+  }
+  const [reportId,setReportId]=useState(null);
+  const [uploading,setUploading]=useState(false);
+
+  async function react(itemId,emoji){
+    const prev=reactions[itemId];
+    const nr={...reactions};
+    setItems(feed=>feed.map(f=>{
+      if(f.id!==itemId)return f;
+      const r={...f.reactions};
+      if(prev===emoji){r[emoji]=Math.max(0,(r[emoji]||0)-1);delete nr[itemId]}
+      else{if(prev)r[prev]=Math.max(0,(r[prev]||0)-1);r[emoji]=(r[emoji]||0)+1;nr[itemId]=emoji}
+      return{...f,reactions:r};
+    }));
+    setReactions(nr);
+    localStorage.setItem("navi_reactions",JSON.stringify(nr));
+    
+    const item=items.find(f=>f.id===itemId);
+    if(item){
+      const r={...item.reactions};
+      if(prev===emoji){r[emoji]=Math.max(0,(r[emoji]||0)-1);}
+      else{if(prev)r[prev]=Math.max(0,(r[prev]||0)-1);r[emoji]=(r[emoji]||0)+1;}
+      sb.update("feed_posts",itemId,{reactions:r});
+    }
+  }
+
+  async function deletePost(id){
+    if(!confirm(lang==="ru"?"Удалить фото?":"Фотоны жою керек пе?"))return;
+    await sb.delete("feed_posts",id);setItems(p=>p.filter(f=>f.id!==id));
+    showToast(lang==="ru"?"Фото удалено":"Фото жойылды");
+  }
+
+  async function handleUpload(e){
+    const file=e.target.files[0];if(!file)return;
+    setUploading(true);
+    try{
+      const dataUrl=await compressImage(file);
+      
+      const filename=`${did}_${Date.now()}.jpg`;
+      const blob=await (await fetch(dataUrl)).blob();
+      const photoUrl=await sb.upload("feed",filename,blob);
+      const newPost={device_id:did,photo:photoUrl||dataUrl,reactions:{"👍":0,"❤️":0,"👏":0,"😮":0},status:"active",expires_at:new Date(Date.now()+30*864e5).toISOString()};
+      sb.insert("feed_posts",newPost).then(saved=>{
+        if(saved&&saved.id)setItems(p=>[saved,...p]);
+        else setItems(p=>[{...newPost,id:Math.random().toString(36).slice(2),created_at:new Date().toISOString()},...p]);
+      });
+      else{setItems(p=>[{...newPost,id:Math.random().toString(36).slice(2),created_at:new Date().toISOString()},...p]);}
+      showToast(lang==="ru"?"✅ Фото опубликовано!":"✅ Фото жарияланды!");
+    }catch(err){
+      showToast(lang==="ru"?"Ошибка загрузки фото":"Фото жүктеу қатесі");
+    }finally{
+      setUploading(false);
+      e.target.value="";
+    }
+  }
+
+  return(
+    <div className="scroll-area">
+      <label className="feed-upload" style={{display:"block"}}>
+        <div style={{fontSize:32,marginBottom:6}}>{uploading?"⏳":"📷"}</div>
+        <div style={{fontSize:14,fontWeight:600,color:"var(--text2)"}}>{uploading?t.loading:t.upload}</div>
+        <input type="file" accept="image/*" style={{display:"none"}} onChange={handleUpload} disabled={uploading}/>
+      </label>
+      {items.length===0
+        ?<div className="empty"><div className="empty-icon">📷</div><div className="empty-text">{t.no_feed}</div></div>
+        :<div className="feed-list">
+          {items.map((item,i)=>(
+            <div key={item.id} className="feed-item" style={{animationDelay:`${i*.04}s`}}>
+              <img className="feed-photo" src={item.photo} alt="" loading="lazy"/>
+              <div className="feed-bar">
+                {REACTIONS.map(emoji=>(
+                  <button key={emoji} className={`reaction-btn${reactions[item.id]===emoji?" active":""}`} onClick={()=>react(item.id,emoji)}>
+                    {emoji} {item.reactions[emoji]>0?<span>{item.reactions[emoji]}</span>:null}
+                  </button>
+                ))}
+                <div style={{flex:1}}/>
+                {item.device_id===did
+                  ?<button onClick={()=>deletePost(item.id)} style={{background:"none",border:"none",cursor:"pointer",color:"var(--red)",fontWeight:700,fontSize:14,padding:"4px 8px"}}>🗑</button>
+                  :<button onClick={()=>setReportId(item.id)} style={{background:"none",border:"none",cursor:"pointer",fontSize:18,opacity:.4,padding:4}}>⚑</button>}
+              </div>
+              <div className="feed-time">{timeAgo(item.created_at,lang)}</div>
+            </div>
+          ))}
+        </div>}
+      {reportId&&<ReportModal t={t} lang={lang} id={reportId} did={did} onClose={()=>setReportId(null)} showToast={showToast}/>}
+    </div>
+  );
+}
+
+function FeedAdminPanel({lang,showToast}){
+  const [feedItems,setFeedItems]=React.useState(()=>{
+    try{return JSON.parse(localStorage.getItem("navi_feed")||"[]")}catch(e) {return[]}
+  });
+
+  function deleteOne(id){
+    if(!confirm(lang==="ru"?"Удалить это фото?":"Бұл фотоны жою керек пе?"))return;
+    const updated=feedItems.filter(f=>f.id!==id);
+    setFeedItems(updated);
+    localStorage.setItem("navi_feed",JSON.stringify(updated));
+    showToast(lang==="ru"?"Фото удалено":"Фото жойылды");
+  }
+
+  function clearAll(){
+    if(!confirm(lang==="ru"?"Удалить ВСЕ фото из ленты?":"Лентадағы БАРЛЫҚ фотоларды жою керек пе?"))return;
+    setFeedItems([]);
+    localStorage.setItem("navi_feed","[]");
+    localStorage.setItem("navi_reactions","{}");
+    showToast(lang==="ru"?"✅ Лента очищена":"✅ Лента тазартылды");
+  }
+
+  return(
+    <div style={{display:"flex",flexDirection:"column",gap:10}}>
+      <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",background:"var(--bg2)",borderRadius:"var(--radius)",padding:"12px 16px"}}>
+        <div>
+          <div style={{fontWeight:700,fontSize:14}}>📸 {lang==="ru"?"Лента":"Лента"}</div>
+          <div style={{fontSize:12,color:"var(--text3)"}}>{lang==="ru"?`Фото: ${feedItems.length}, автоудаление через 30 дней`:`Фото: ${feedItems.length}, 30 күннен кейін автожойылады`}</div>
+        </div>
+        {feedItems.length>0&&(
+          <button className="btn btn-danger btn-sm" onClick={clearAll}>🗑 {lang==="ru"?"Всё":"Барлығы"}</button>
+        )}
+      </div>
+      {feedItems.length===0?(
+        <div className="empty"><div className="empty-icon">📷</div><div className="empty-text">{lang==="ru"?"Лента пуста":"Лента бос"}</div></div>
+      ):(
+        feedItems.map(item=>(
+          <div key={item.id} style={{background:"var(--bg2)",borderRadius:"var(--radius-sm)",overflow:"hidden",display:"flex",flexDirection:"row",alignItems:"center",gap:10,padding:10}}>
+            <img src={item.photo} style={{width:72,height:72,objectFit:"cover",display:"block",flexShrink:0,borderRadius:8}} alt=""/>
+            <div style={{display:"flex",alignItems:"center",flex:1,gap:8}}>
+              <div style={{flex:1}}>
+                <div style={{fontSize:11,color:"var(--text3)"}}>{timeAgo(item.created_at,lang)}</div>
+                <div style={{fontSize:12,marginTop:2}}>
+                  {Object.entries(item.reactions||{}).filter(([,v])=>v>0).map(([k,v])=>`${k} ${v}`).join("  ")||"—"}
+                </div>
+              </div>
+              <button className="btn btn-danger" onClick={()=>deleteOne(item.id)} style={{padding:"10px 18px",fontSize:14,flexShrink:0}}>🗑 {lang==="ru"?"Удалить":"Жою"}</button>
+            </div>
+          </div>
+        ))
+      )}
+    </div>
+  );
+}
+
+function AdminPanel({t,lang,onBack,showToast}){
+  const [atab,setAtab]=useState("ads");
+  const [ads,setAds]=useState(()=>{
+    try{const s=localStorage.getItem("navi_ads");return s?JSON.parse(s):MOCK_ADS}catch(e) {return MOCK_ADS}
+  });
+  useEffect(()=>{
+    
+    const now=new Date();
+    setAds(p=>{
+      const updated=p.map(a=>a.status==="active"&&new Date(a.expires_at)<now?{...a,status:"archived"}:a);
+      localStorage.setItem("navi_ads",JSON.stringify(updated));
+      return updated;
+    });
+  },[]);
+  const [bizs,setBizs]=useState(()=>{
+    try{const s=localStorage.getItem("navi_bizs");return s?JSON.parse(s):MOCK_BIZ}catch(e) {return MOCK_BIZ}
+  });
+  const [reports]=useState([
+    {id:"r1",listing_id:"2",reason:"Мошенничество",created_at:new Date().toISOString()},
+    {id:"r2",listing_id:"3",reason:"Спам",created_at:new Date().toISOString()},
+  ]);
+  const [announcements,setAnnouncements]=useState(()=>{
+    try{const s=localStorage.getItem("navi_announcements");return s?JSON.parse(s):[]}catch(e) {return[]}
+  });
+  const [annForm,setAnnForm]=useState({text:"",type:"important"});
+
+  return(
+    <div style={{display:'flex',flexDirection:'column',height:'100%'}}>
+      <header className="hdr">
+        <button className="btn btn-outline btn-sm" onClick={onBack}>{t.back}</button>
+        <span className="logo" style={{flex:1,textAlign:"center"}}>⚙️ <span>{t.admin_title}</span></span>
+        <div style={{width:70}}/>
+      </header>
+      <div className="scroll-area">
+        <div className="admin-wrap">
+          <div className="admin-tabs">
+            {[["ads",t.admin_ads],["biz",t.admin_biz],["rep",t.admin_rep],["ann",lang==="ru"?"📢 Объявить":"📢 Жариялау"],["feed",lang==="ru"?"📸 Лента":"📸 Лента"]].map(([k,l])=>(
+              <button key={k} className={`admin-tab${atab===k?" active":""}`} onClick={()=>setAtab(k)}>{l}</button>
+            ))}
+          </div>
+
+          {atab==="ads"&&[...ads].sort((a,b)=>{
+              
+              const aExp=new Date(a.expires_at)<new Date();
+              const bExp=new Date(b.expires_at)<new Date();
+              if(aExp&&!bExp)return -1;
+              if(!aExp&&bExp)return 1;
+              return new Date(a.expires_at)-new Date(b.expires_at);
+            }).map(a=>{
+            const dl=daysLeft(a.expires_at);
+            const expired=dl===0;
+            const expiring=!expired&&dl<=2;
+            
+            const isNew=(Date.now()-new Date(a.created_at))<3600000;
+            const borderColor=expired?"var(--red)":expiring?"#f4a020":isNew?"var(--green)":"var(--border)";
+            const bgColor=expired?"var(--red-bg)":expiring?"rgba(244,160,32,0.08)":isNew?"var(--green-bg)":"var(--bg2)";
+            const catLabel={sell:t.sell,buy:t.buy,services:t.services,free:t.free};
+            return(
+            <div key={a.id} className="admin-row" style={{borderLeft:`3px solid ${borderColor}`,background:bgColor}}>
+              <div className="admin-row-info">
+                <div className="admin-row-title" style={{display:"flex",alignItems:"center",gap:6}}>
+                  {isNew&&<span style={{fontSize:9,fontWeight:700,background:"var(--green)",color:"#fff",padding:"2px 6px",borderRadius:8}}>NEW</span>}
+                  {a.title}
+                </div>
+                <div className="admin-row-sub" style={{color:expired?"var(--red)":expiring?"#c07800":"var(--text3)"}}>
+                  {catLabel[a.category]} · {expired
+                    ?(lang==="ru"?"⚠️ Истёк":"⚠️ Мерзімі өтті")
+                    :expiring
+                      ?(lang==="ru"?`⏰ ${dl} дн.`:`⏰ ${dl} күн`)
+                      :(lang==="ru"?`${dl} дн. осталось`:`${dl} күн қалды`)}
+                </div>
+              </div>
+              <button className="btn-icon" style={{background:"transparent",border:"none",fontSize:16}} title={t.delete} onClick={()=>{if(!confirm(lang==="ru"?`Удалить "${a.title}"?`:`"${a.title}" жою керек пе?`))return;setAds(p=>{const n=p.filter(x=>x.id!==a.id);localStorage.setItem("navi_ads",JSON.stringify(n));return n;});showToast(lang==="ru"?"Удалено":"Жойылды")}}>🗑</button>
+              <button className="btn-icon" style={{background:expired?"var(--accent)":"var(--bg3)",color:expired?"#fff":"var(--text2)",fontWeight:700,fontSize:11,borderRadius:8,width:"auto",padding:"0 8px"}} title={t.extend} onClick={()=>{if(!confirm(lang==="ru"?`Продлить "${a.title}" на 7 дней?`:`"${a.title}" 7 күнге ұзарту?`))return;setAds(p=>{const n=p.map(x=>x.id===a.id?{...x,expires_at:new Date(Date.now()+7*864e5).toISOString(),status:"active"}:x);localStorage.setItem("navi_ads",JSON.stringify(n));return n;});showToast(lang==="ru"?"✅ Продлено на 7 дней":"✅ 7 күнге ұзартылды")}}>{lang==="ru"?"+7 дн.":"+7 күн"}</button>
+            </div>
+          )})}
+
+          {atab==="biz"&&[...bizs].sort((a,b)=>{
+              const aExp=new Date(a.subscription_expires_at);
+              const bExp=new Date(b.subscription_expires_at);
+              const aExpired=aExp<new Date();
+              const bExpired=bExp<new Date();
+              if(aExpired&&!bExpired)return -1;
+              if(!aExpired&&bExpired)return 1;
+              return aExp-bExp;
+            }).map(b=>{
+            const expired=new Date(b.subscription_expires_at)<new Date();
+            const dl=daysLeft(b.subscription_expires_at);
+            const expiring=!expired&&dl<=5;
+            return(
+            <div key={b.id} className="admin-row" style={{borderLeft:`3px solid ${expired?"var(--red)":expiring?"#f4a020":"var(--green)"}`,background:expired?"var(--red-bg)":expiring?"rgba(244,160,32,0.08)":"var(--bg2)"}}>
+              <div className="admin-row-info">
+                <div className="admin-row-title">{b.name}</div>
+                <div className="admin-row-sub" style={{color:expired?"var(--red)":expiring?"#c07800":"var(--text3)"}}>
+                  {b.phone} · {expired?(lang==="ru"?"⚠️ Истекла":"⚠️ Мерзімі өтті"):expiring?(lang==="ru"?`⏰ Осталось ${dl} дн.`:`⏰ ${dl} күн қалды`):(lang==="ru"?`до ${new Date(b.subscription_expires_at).toLocaleDateString()}`:`${new Date(b.subscription_expires_at).toLocaleDateString()} дейін`)}
+                </div>
+              </div>
+              <span className={`badge${!b.is_active?" off":""}`}>{b.is_active?(lang==="ru"?"активен":"белсенді"):(lang==="ru"?"откл.":"өшірілген")}</span>
+              <button className="btn-icon" title={b.is_active?t.deactivate:t.activate} onClick={()=>{const action=b.is_active?(lang==="ru"?"деактивировать":"өшіру"):(lang==="ru"?"активировать":"белсендіру");if(!confirm(lang==="ru"?`${action.charAt(0).toUpperCase()+action.slice(1)} "${b.name}"?`:`"${b.name}" ${action}?`))return;setBizs(p=>{const n=p.map(x=>x.id===b.id?{...x,is_active:!x.is_active}:x);localStorage.setItem("navi_bizs",JSON.stringify(n));return n;})}}>
+                {b.is_active?"🔴":"🟢"}
+              </button>
+              <button className="btn-icon" title={lang==="ru"?"Удалить аккаунт":"Аккаунтты жою"} style={{background:"var(--red-bg)",color:"var(--red)",fontSize:14}}
+                onClick={()=>{if(!confirm(lang==="ru"?`Удалить аккаунт "${b.name}" безвозвратно?`:`"${b.name}" аккаунтын жою керек пе?`))return;
+                  const updBizs=bizs.filter(x=>x.id!==b.id);
+                  setBizs(updBizs);
+                  localStorage.setItem("navi_bizs",JSON.stringify(updBizs));
+                  const prods=JSON.parse(localStorage.getItem("navi_prods")||"[]");
+                  localStorage.setItem("navi_prods",JSON.stringify(prods.filter(p=>p.business_id!==b.id)));
+                  showToast(lang==="ru"?"Аккаунт удалён":"Аккаунт жойылды");
+                }}>🗑</button>
+              <button className="btn-icon" style={{background:expired?"var(--accent)":"var(--bg3)",color:expired?"#fff":"var(--text2)",fontWeight:700,fontSize:11,borderRadius:8,width:"auto",padding:"0 8px"}} title={lang==="ru"?"Продлить на 30 дней":"30 күнге ұзарту"} onClick={()=>{if(!confirm(lang==="ru"?`Продлить подписку "${b.name}" на 30 дней?`:`"${b.name}" жазылымын 30 күнге ұзарту?`))return;setBizs(p=>{const n=p.map(x=>x.id===b.id?{...x,subscription_expires_at:new Date(Date.now()+30*864e5).toISOString(),is_active:true}:x);localStorage.setItem("navi_bizs",JSON.stringify(n));return n;});showToast(lang==="ru"?"✅ Подписка продлена, бизнес активирован":"✅ Жазылым ұзартылды, бизнес белсендірілді")}}>{lang==="ru"?"+30 дн.":"+30 күн"}</button>
+            </div>
+          )})}
+
+          {atab==="rep"&&reports.map(r=>(
+            <div key={r.id} className="admin-row">
+              <div className="admin-row-info">
+                <div className="admin-row-title">{r.reason}</div>
+                <div className="admin-row-sub">{lang==="ru"?"Объявление":"Хабарландыру"}: {r.listing_id} · {new Date(r.created_at).toLocaleDateString()}</div>
+              </div>
+              <span className="badge off">⚑</span>
+            </div>
+          ))}
+
+          {atab==="feed"&&(
+            <div style={{display:"flex",flexDirection:"column",gap:12}}>
+              <FeedAdminPanel lang={lang} showToast={showToast}/>
+            </div>
+          )}
+
+          {atab==="ann"&&(
+            <div style={{display:"flex",flexDirection:"column",gap:12}}>
+              <div style={{background:"var(--bg2)",borderRadius:"var(--radius)",padding:16,display:"flex",flexDirection:"column",gap:12}}>
+                <div className="form-group" style={{margin:0}}>
+                  <label className="form-label">{lang==="ru"?"Тип":"Түрі"}</label>
+                  <div style={{display:"flex",gap:8}}>
+                    {[["important","⚠️ "+(lang==="ru"?"Важно":"Маңызды")],["news","📣 "+(lang==="ru"?"Новость":"Жаңалық")],["event","🎉 "+(lang==="ru"?"Событие":"Оқиға")]].map(([v,l])=>(
+                      <button key={v} className={`chip${annForm.type===v?" active":""}`} style={{flex:1}} onClick={()=>setAnnForm(f=>({...f,type:v}))}>{l}</button>
+                    ))}
+                  </div>
+                </div>
+                <div className="form-group" style={{margin:0}}>
+                  <label className="form-label">{lang==="ru"?"Текст объявления":"Хабарландыру мәтіні"}</label>
+                  <textarea className="form-input" style={{minHeight:90}} placeholder={lang==="ru"?"Например: Завтра плановое отключение воды с 10:00 до 14:00":"Мысалы: Ертең 10:00-14:00 аралығында су ажыратылады"} value={annForm.text} onChange={e=>setAnnForm(f=>({...f,text:e.target.value}))}/>
+                </div>
+                <button className="btn btn-primary btn-full" onClick={async ()=>{
+                  if(!annForm.text.trim())return;
+                  const saved=await sb.insert("announcements",{text:annForm.text,type:annForm.type});
+                  const newAnn=saved||{id:Math.random().toString(36).slice(2),text:annForm.text,type:annForm.type,created_at:new Date().toISOString()};
+                  const updated=[newAnn,...announcements];
+                  setAnnouncements(updated);
+                  localStorage.setItem("navi_announcements",JSON.stringify(updated));
+                  setAnnForm({text:"",type:"important"});
+                  showToast(lang==="ru"?"✅ Объявление опубликовано!":"✅ Жарияланды!");
+                }}>📢 {lang==="ru"?"Опубликовать":"Жариялау"}</button>
+              </div>
+
+              {announcements.length>0&&(
+                <div>
+                  <div className="sec-title" style={{marginBottom:8}}>{lang==="ru"?"Активные объявления":"Белсенді хабарландырулар"}</div>
+                  {announcements.map(a=>{
+                    const icons={important:"⚠️",news:"📣",event:"🎉"};
+                    return(
+                      <div key={a.id} className="admin-row" style={{marginBottom:8}}>
+                        <div style={{fontSize:20}}>{icons[a.type]}</div>
+                        <div className="admin-row-info">
+                          <div className="admin-row-title" style={{whiteSpace:"normal",fontSize:12}}>{a.text}</div>
+                          <div className="admin-row-sub">{new Date(a.created_at).toLocaleDateString()}</div>
+                        </div>
+                        <button className="btn btn-danger btn-sm" onClick={()=>{
+                          if(!confirm(lang==="ru"?"Удалить объявление?":"Жою керек пе?"))return;
+                          const updated=announcements.filter(x=>x.id!==a.id);
+                          setAnnouncements(updated);
+                          localStorage.setItem("navi_announcements",JSON.stringify(updated));
+                        }}>🗑</button>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App/>);
+</script>
+</body>
+</html>
